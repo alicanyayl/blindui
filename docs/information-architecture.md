@@ -34,27 +34,27 @@
 
 ## 2. Complete Route Table
 
-| # | Route | Turkish Label | Parent | Page Type | Layout |
-|---|-------|--------------|--------|-----------|--------|
-| 1 | `/` | Ana Sayfa | — | Landing | Standard |
-| 2 | `/experience` | Deneyim | — | Feature intro | Standard |
-| 3 | `/experience/start` | Deneyimi Başlat | `/experience` | Interactive | Experience |
-| 4 | `/learn` | Öğren | — | Category index | Standard |
-| 5 | `/learn/:category` | [Category] | `/learn` | Guide list | Standard |
-| 6 | `/learn/:category/:slug` | [Guide] | `/learn/:category` | Guide detail | Standard |
-| 7 | `/practice` | Pratik | — | Exercise index | Standard |
-| 8 | `/practice/:slug` | [Exercise] | `/practice` | Exercise | Standard |
-| 9 | `/site-check` | Site Kontrolü | — | Tool | Standard |
-| 10 | `/tools` | Araçlar | — | Tool index | Standard |
-| 11 | `/tools/screen-readers` | Ekran Okuyucular | `/tools` | Listing | Standard |
-| 12 | `/tools/shortcuts` | Kısayollar | `/tools` | Searchable list | Standard |
-| 13 | `/tools/:slug` | [Tool] | `/tools` | Detail | Standard |
-| 14 | `/accessibility` | Erişilebilir Web | — | Section intro | Standard |
-| 15 | `/accessibility/lab` | Laboratuvar | `/accessibility` | Comparison list | Standard |
-| 16 | `/accessibility/:slug` | [Comparison] | `/accessibility` | Comparison detail | Standard |
-| 17 | `/about` | Hakkında | — | About | Standard |
-| 18 | `/accessibility-statement` | Erişilebilirlik Bildirimi | `/about` | Statement | Standard |
-| 19 | `/methodology` | Metodoloji | `/about` | Methodology | Standard |
+| #   | Route                      | Turkish Label             | Parent             | Page Type         | Layout     |
+| --- | -------------------------- | ------------------------- | ------------------ | ----------------- | ---------- |
+| 1   | `/`                        | Ana Sayfa                 | —                  | Landing           | Standard   |
+| 2   | `/experience`              | Deneyim                   | —                  | Feature intro     | Standard   |
+| 3   | `/experience/start`        | Deneyimi Başlat           | `/experience`      | Interactive       | Experience |
+| 4   | `/learn`                   | Öğren                     | —                  | Category index    | Standard   |
+| 5   | `/learn/:category`         | [Category]                | `/learn`           | Guide list        | Standard   |
+| 6   | `/learn/:category/:slug`   | [Guide]                   | `/learn/:category` | Guide detail      | Standard   |
+| 7   | `/practice`                | Pratik                    | —                  | Exercise index    | Standard   |
+| 8   | `/practice/:slug`          | [Exercise]                | `/practice`        | Exercise          | Standard   |
+| 9   | `/site-check`              | Site Kontrolü             | —                  | Tool              | Standard   |
+| 10  | `/tools`                   | Araçlar                   | —                  | Tool index        | Standard   |
+| 11  | `/tools/screen-readers`    | Ekran Okuyucular          | `/tools`           | Listing           | Standard   |
+| 12  | `/tools/shortcuts`         | Kısayollar                | `/tools`           | Searchable list   | Standard   |
+| 13  | `/tools/:slug`             | [Tool]                    | `/tools`           | Detail            | Standard   |
+| 14  | `/accessibility`           | Erişilebilir Web          | —                  | Section intro     | Standard   |
+| 15  | `/accessibility/lab`       | Laboratuvar               | `/accessibility`   | Comparison list   | Standard   |
+| 16  | `/accessibility/:slug`     | [Comparison]              | `/accessibility`   | Comparison detail | Standard   |
+| 17  | `/about`                   | Hakkında                  | —                  | About             | Standard   |
+| 18  | `/accessibility-statement` | Erişilebilirlik Bildirimi | `/about`           | Statement         | Standard   |
+| 19  | `/methodology`             | Metodoloji                | `/about`           | Methodology       | Standard   |
 
 ---
 
@@ -62,16 +62,16 @@
 
 ### Primary Navigation (8 items)
 
-| Order | Label | Route |
-|-------|-------|-------|
-| 1 | Ana Sayfa | `/` |
-| 2 | Deneyim | `/experience` |
-| 3 | Öğren | `/learn` |
-| 4 | Pratik | `/practice` |
-| 5 | Site Kontrolü | `/site-check` |
-| 6 | Araçlar | `/tools` |
-| 7 | Erişilebilir Web | `/accessibility` |
-| 8 | Hakkında | `/about` |
+| Order | Label            | Route            |
+| ----- | ---------------- | ---------------- |
+| 1     | Ana Sayfa        | `/`              |
+| 2     | Deneyim          | `/experience`    |
+| 3     | Öğren            | `/learn`         |
+| 4     | Pratik           | `/practice`      |
+| 5     | Site Kontrolü    | `/site-check`    |
+| 6     | Araçlar          | `/tools`         |
+| 7     | Erişilebilir Web | `/accessibility` |
+| 8     | Hakkında         | `/about`         |
 
 ### Skip Navigation
 
@@ -89,11 +89,13 @@ Format: `Ana Sayfa > [Section] > [Subsection] > [Page]`
 ### Standard Layout
 
 All pages except `/experience/start`:
+
 - Skip link → Header (logo + nav) → Breadcrumb (conditional) → Main → Footer
 
 ### Experience Layout
 
 Only `/experience/start`:
+
 - Skip link → Minimal header (exit only) → Main (visual layer withdrawable) → No footer
 - Navigation hidden visually but preserved in accessibility tree
 - Visual withdrawal via CSS (not `display: none`)
@@ -102,33 +104,33 @@ Only `/experience/start`:
 
 ## 5. Content Types
 
-| Type | Feature Area | Format |
-|------|-------------|--------|
-| Guide | Learn | Typed TS with Zod |
-| GuideCategory | Learn | Typed TS |
-| PracticeExercise | Practice | Typed TS + Component |
-| ScreenReader | Tools | Typed TS |
-| Shortcut | Tools | Typed TS |
-| ShortcutCategory | Tools | Typed TS |
-| Comparison | Accessibility Lab | Typed TS + Component |
-| VerifiedOrganisation | Site Check | Typed TS (future API) |
-| OfficialDomain | Site Check | Typed TS (future API) |
-| SiteAnalysisResult | Site Check | Runtime (future API) |
+| Type                 | Feature Area      | Format                |
+| -------------------- | ----------------- | --------------------- |
+| Guide                | Learn             | Typed TS with Zod     |
+| GuideCategory        | Learn             | Typed TS              |
+| PracticeExercise     | Practice          | Typed TS + Component  |
+| ScreenReader         | Tools             | Typed TS              |
+| Shortcut             | Tools             | Typed TS              |
+| ShortcutCategory     | Tools             | Typed TS              |
+| Comparison           | Accessibility Lab | Typed TS + Component  |
+| VerifiedOrganisation | Site Check        | Typed TS (future API) |
+| OfficialDomain       | Site Check        | Typed TS (future API) |
+| SiteAnalysisResult   | Site Check        | Runtime (future API)  |
 
 ---
 
 ## 6. State Requirements
 
-| Feature | Zustand | TanStack Query | Local Content | API |
-|---------|---------|---------------|---------------|-----|
-| Home | — | — | ✓ | No |
-| Experience | ✓ (state machine) | — | ✓ | No |
-| Learn | — | — | ✓ | No |
-| Practice | Local state | — | ✓ | No |
-| Site Check | Local state | ✓ (Phase 14+) | — | Yes |
-| Tools | Local state | — | ✓ | No |
-| Accessibility Lab | Local state | — | ✓ | No |
-| About | — | — | ✓ | No |
+| Feature           | Zustand           | TanStack Query | Local Content | API |
+| ----------------- | ----------------- | -------------- | ------------- | --- |
+| Home              | —                 | —              | ✓             | No  |
+| Experience        | ✓ (state machine) | —              | ✓             | No  |
+| Learn             | —                 | —              | ✓             | No  |
+| Practice          | Local state       | —              | ✓             | No  |
+| Site Check        | Local state       | ✓ (Phase 14+)  | —             | Yes |
+| Tools             | Local state       | —              | ✓             | No  |
+| Accessibility Lab | Local state       | —              | ✓             | No  |
+| About             | —                 | —              | ✓             | No  |
 
 ---
 

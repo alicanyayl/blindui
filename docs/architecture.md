@@ -20,14 +20,14 @@ No existing code, dependencies, configuration, or git history existed prior to t
 
 ## Environment
 
-| Tool       | Version  | Notes                                    |
-|------------|----------|------------------------------------------|
-| Node.js    | v24.13.1 | LTS-compatible                           |
+| Tool       | Version  | Notes                                       |
+| ---------- | -------- | ------------------------------------------- |
+| Node.js    | v24.13.1 | LTS-compatible                              |
 | pnpm       | v10.30.0 | Required package manager per master context |
-| TypeScript | v6.0.3   | Installed via Vite scaffold              |
-| Vite       | v8.2.0   | Build tool and dev server                |
-| React      | v19.2.8  | UI framework                             |
-| React DOM  | v19.2.8  | DOM renderer                             |
+| TypeScript | v6.0.3   | Installed via Vite scaffold                 |
+| Vite       | v8.2.0   | Build tool and dev server                   |
+| React      | v19.2.8  | UI framework                                |
+| React DOM  | v19.2.8  | DOM renderer                                |
 
 ---
 
@@ -36,7 +36,8 @@ No existing code, dependencies, configuration, or git history existed prior to t
 **Decision: Single application (not monorepo)**
 
 Rationale:
-- The master context states: *"Use this structure only if it improves maintainability. Do not introduce monorepo complexity without a clear benefit."*
+
+- The master context states: _"Use this structure only if it improves maintainability. Do not introduce monorepo complexity without a clear benefit."_
 - No API layer exists yet. The Site Check API is a Phase 14–17 deliverable.
 - No shared packages are needed at this stage.
 - A pnpm workspace can be introduced later if the API is added.
@@ -94,6 +95,7 @@ blindUi/
 ## Scaffold Baseline
 
 The Vite `react-ts` template was used to scaffold the project. It includes:
+
 - Default `App.tsx`, `App.css`, `main.tsx`, `index.css` (placeholder content)
 - `oxlint` as the default linter (will be replaced with ESLint in Phase 3)
 - React and Vite as the initial dependencies

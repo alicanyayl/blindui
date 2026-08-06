@@ -1,32 +1,42 @@
-# React + TypeScript + Vite
+# BlindUI
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+> Ekran kapalı. Arayüz hâlâ açık.
 
-Currently, two official plugins are available:
+BlindUI is a multipurpose accessibility platform designed to reveal the hidden structure, meaning, and interaction layer of the web. It demonstrates that accessible design can also be visually ambitious.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Project Structure
 
-## React Compiler
+This project uses a modern React tech stack:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Framework**: React 19 + Vite
+- **Routing**: TanStack Router (File-based routing)
+- **State**: Zustand (App state) + TanStack Query (Server state)
+- **Styling**: Tailwind CSS v4
+- **Forms**: React Hook Form + Zod
+- **Testing**: Vitest + React Testing Library + Playwright + axe-core
 
-## Expanding the Oxlint configuration
+## Development
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+```bash
+# Install dependencies
+pnpm install
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+# Start development server
+pnpm run dev
+
+# Run unit tests
+pnpm run test
+
+# Run e2e tests
+pnpm exec playwright test
+
+# Check formatting and linting
+pnpm run format:check
+pnpm run lint
 ```
+
+## Documentation
+
+Full project context, design principles, and information architecture can be found in the `/docs` directory.
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
