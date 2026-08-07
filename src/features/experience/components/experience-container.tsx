@@ -11,7 +11,7 @@ const BLACKOUT_PHASES = [
 
 export function ExperienceContainer() {
   const { state, dispatch } = useExperience()
-  const { stop: stopSpeech } = useNarration()
+  const { speak, stop: stopSpeech } = useNarration()
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const revealTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -19,7 +19,6 @@ export function ExperienceContainer() {
 
   // ── Escape handler ──────────────────────────────────────
   const handleEscape = useCallback(() => {
-    // Clear any pending timeouts
     if (transitionTimerRef.current) {
       clearTimeout(transitionTimerRef.current)
       transitionTimerRef.current = null
@@ -29,25 +28,90 @@ export function ExperienceContainer() {
       revealTimerRef.current = null
     }
 
-    // Cancel speech immediately
     stopSpeech()
-
-    // Restore state
     dispatch({ type: 'RESTART' })
   }, [dispatch, stopSpeech])
 
+  // ── Global Keydown Listener (Escape + Guided Shortcuts) ──
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // 1. Escape key handling
       if (e.key === 'Escape' && state.phase !== 'preparation') {
         e.preventDefault()
         handleEscape()
+        return
+      }
+
+      // 2. Guided Mode Educational Shortcuts (H=Heading, K=Link, F=Form)
+      // MUST NOT run in Natural Mode or when typing in inputs/textareas
+      if (state.mode === 'guided' && state.phase !== 'preparation') {
+        const activeTag = document.activeElement?.tagName.toLowerCase()
+        if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') {
+          return
+        }
+
+        const key = e.key.toLowerCase()
+
+        if (key === 'h') {
+          e.preventDefault()
+          const headings = Array.from(document.querySelectorAll<HTMLElement>('#main-content h1, #main-content h2, #main-content h3'))
+            .filter(el => el.offsetWidth > 0 || el.offsetHeight > 0 || isBlackoutActive)
+          if (headings.length === 0) return
+
+          const currIdx = headings.findIndex(el => el === document.activeElement || el.contains(document.activeElement))
+          const nextIdx = (currIdx + 1) % headings.length
+          const target = headings[nextIdx]
+          if (!target) return
+
+          if (!target.hasAttribute('tabindex')) {
+            target.setAttribute('tabindex', '-1')
+          }
+          target.focus()
+
+          const level = target.tagName.toLowerCase().replace('h', '')
+          speak(`Başlık seviye ${level}: ${target.textContent?.trim() || ''}`, true)
+        } else if (key === 'k') {
+          e.preventDefault()
+          const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('#main-content a[href]'))
+            .filter(el => el.offsetWidth > 0 || el.offsetHeight > 0 || isBlackoutActive)
+          if (links.length === 0) return
+
+          const currIdx = links.findIndex(el => el === document.activeElement)
+          const nextIdx = (currIdx + 1) % links.length
+          const target = links[nextIdx]
+          if (!target) return
+
+          target.focus()
+          speak(`Bağlantı: ${target.textContent?.trim() || target.getAttribute('aria-label') || ''}`, true)
+        } else if (key === 'f') {
+          e.preventDefault()
+          const formControls = Array.from(document.querySelectorAll<HTMLElement>('#main-content input, #main-content button[type="submit"], #main-content fieldset'))
+            .filter(el => el.offsetWidth > 0 || el.offsetHeight > 0 || isBlackoutActive)
+          if (formControls.length === 0) return
+
+          const currIdx = formControls.findIndex(el => el === document.activeElement || el.contains(document.activeElement))
+          const nextIdx = (currIdx + 1) % formControls.length
+          const target = formControls[nextIdx]
+          if (!target) return
+
+          if (!target.hasAttribute('tabindex') && target.tagName.toLowerCase() !== 'input' && target.tagName.toLowerCase() !== 'button') {
+            target.setAttribute('tabindex', '-1')
+          }
+          target.focus()
+          const labelText = target.getAttribute('aria-label') ||
+            (target.id ? document.querySelector(`label[for="${target.id}"]`)?.textContent : null) ||
+            target.textContent ||
+            'Form öğesi'
+          speak(`Form öğesi: ${labelText.trim()}`, true)
+        }
       }
     }
+
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [state.phase, handleEscape])
+  }, [state.phase, state.mode, handleEscape, isBlackoutActive, speak])
 
-  // ── Pointer suppression (desktop only) ──────────────────
+  // ── Pointer suppression (desktop fine-pointer only) ──────
   useEffect(() => {
     if (!isBlackoutActive) {
       document.body.style.cursor = ''
@@ -55,7 +119,6 @@ export function ExperienceContainer() {
       return
     }
 
-    // Only suppress pointer on devices that actually have a fine pointer
     const hasPointer = window.matchMedia('(pointer: fine)').matches
     if (hasPointer) {
       document.body.style.cursor = 'none'
@@ -68,7 +131,7 @@ export function ExperienceContainer() {
     }
   }, [isBlackoutActive])
 
-  // ── Hide global nav from keyboard during active experience ──
+  // ── Hide global header/footer from keyboard during experience ──
   useEffect(() => {
     const header = document.querySelector('header')
     const footer = document.querySelector('footer')

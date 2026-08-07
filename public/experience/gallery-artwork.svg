@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f1117" />
+      <stop offset="50%" stop-color="#161b26" />
+      <stop offset="100%" stop-color="#090a0f" />
+    </linearGradient>
+
+    <linearGradient id="doorLight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f5e6be" stop-opacity="0.95" />
+      <stop offset="60%" stop-color="#d4a847" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#8a671c" stop-opacity="0.4" />
+    </linearGradient>
+
+    <linearGradient id="planeGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d4a847" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#d4a847" stop-opacity="0.02" />
+    </linearGradient>
+
+    <linearGradient id="planeGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#47a8d4" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#47a8d4" stop-opacity="0.03" />
+    </linearGradient>
+
+    <filter id="lightBlur" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="12" />
+    </filter>
+  </defs>
+
+  <!-- Background Layer -->
+  <rect width="1200" height="900" fill="url(#bgGlow)" />
+
+  <!-- Grid Lines / Floor Perspective -->
+  <g stroke="#ffffff" stroke-opacity="0.05" stroke-width="1">
+    <!-- Perspective Converging Lines to Central Doorway (600, 420) -->
+    <line x1="0" y1="900" x2="600" y2="420" />
+    <line x1="200" y1="900" x2="600" y2="420" />
+    <line x1="400" y1="900" x2="600" y2="420" />
+    <line x1="800" y1="900" x2="600" y2="420" />
+    <line x1="1000" y1="900" x2="600" y2="420" />
+    <line x1="1200" y1="900" x2="600" y2="420" />
+
+    <!-- Ceiling Perspective Lines -->
+    <line x1="0" y1="0" x2="600" y2="420" />
+    <line x1="300" y1="0" x2="600" y2="420" />
+    <line x1="900" y1="0" x2="600" y2="420" />
+    <line x1="1200" y1="0" x2="600" y2="420" />
+
+    <!-- Horizontal Floor Rung Lines -->
+    <line x1="100" y1="800" x2="1100" y2="800" />
+    <line x1="220" y1="700" x2="980" y2="700" />
+    <line x1="320" y1="610" x2="880" y2="610" />
+    <line x1="400" y1="530" x2="800" y2="530" />
+    <line x1="470" y1="470" x2="730" y2="470" />
+  </g>
+
+  <!-- Deep Background Wall -->
+  <rect x="520" y="320" width="160" height="200" fill="#050608" stroke="#333845" stroke-width="1.5" />
+
+  <!-- Central Light Portal / Doorway -->
+  <polygon points="560,340 640,340 640,500 560,500" fill="url(#doorLight)" />
+  <ellipse cx="600" cy="420" rx="90" ry="140" fill="#f5e6be" opacity="0.15" filter="url(#lightBlur)" />
+
+  <!-- Translucent Architectural Plane 1 (Background Right) -->
+  <polygon points="720,220 920,180 920,680 720,620" fill="url(#planeGrad1)" stroke="#d4a847" stroke-opacity="0.3" stroke-width="1.5" />
+
+  <!-- Translucent Architectural Plane 2 (Foreground Left) -->
+  <polygon points="160,140 420,200 420,740 160,780" fill="url(#planeGrad2)" stroke="#47a8d4" stroke-opacity="0.3" stroke-width="1.5" />
+
+  <!-- Floating Framing Rectangles (Aligning Layers) -->
+  <!-- Outer Frame -->
+  <rect x="280" y="180" width="640" height="540" fill="none" stroke="#d4a847" stroke-opacity="0.4" stroke-width="2" stroke-dasharray="8 6" />
+
+  <!-- Middle Frame -->
+  <rect x="420" y="260" width="360" height="380" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1.5" />
+
+  <!-- Inner Frame -->
+  <rect x="500" y="310" width="200" height="240" fill="none" stroke="#d4a847" stroke-opacity="0.6" stroke-width="2" />
+
+  <!-- Geometric Semantic Signals / Nodes -->
+  <circle cx="280" cy="180" r="4" fill="#d4a847" />
+  <circle cx="920" cy="180" r="4" fill="#d4a847" />
+  <circle cx="280" cy="720" r="4" fill="#d4a847" />
+  <circle cx="920" cy="720" r="4" fill="#d4a847" />
+
+  <text x="600" y="820" text-anchor="middle" font-family="monospace" font-size="14" fill="#8a94a6" letter-spacing="4">
+    PARALLAX &amp; SEMANTIC ALIGNMENT · BLINDUI ARTWORK
+  </text>
+</svg>
