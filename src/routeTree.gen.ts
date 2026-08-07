@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as DesignSystemRouteImport } from './routes/design-system'
 import { Route as AccessibilityIndexRouteImport } from './routes/accessibility/index'
 import { Route as ExperienceIndexRouteImport } from './routes/experience/index'
+import { Route as ExperienceStartRouteImport } from './routes/experience/start'
 import { Route as LearnIndexRouteImport } from './routes/learn/index'
 import { Route as PracticeIndexRouteImport } from './routes/practice/index'
 import { Route as PracticePracticeIdRouteImport } from './routes/practice/$practiceId'
@@ -47,6 +48,11 @@ const AccessibilityIndexRoute = AccessibilityIndexRouteImport.update({
 const ExperienceIndexRoute = ExperienceIndexRouteImport.update({
   id: '/experience/',
   path: '/experience/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExperienceStartRoute = ExperienceStartRouteImport.update({
+  id: '/experience/start',
+  path: '/experience/start',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LearnIndexRoute = LearnIndexRouteImport.update({
@@ -99,6 +105,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/design-system': typeof DesignSystemRoute
+  '/experience/start': typeof ExperienceStartRoute
   '/practice/$practiceId': typeof PracticePracticeIdRoute
   '/accessibility/': typeof AccessibilityIndexRoute
   '/experience/': typeof ExperienceIndexRoute
@@ -115,6 +122,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/design-system': typeof DesignSystemRoute
+  '/experience/start': typeof ExperienceStartRoute
   '/practice/$practiceId': typeof PracticePracticeIdRoute
   '/accessibility': typeof AccessibilityIndexRoute
   '/experience': typeof ExperienceIndexRoute
@@ -132,6 +140,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/design-system': typeof DesignSystemRoute
+  '/experience/start': typeof ExperienceStartRoute
   '/practice/$practiceId': typeof PracticePracticeIdRoute
   '/accessibility/': typeof AccessibilityIndexRoute
   '/experience/': typeof ExperienceIndexRoute
@@ -150,6 +159,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/design-system'
+    | '/experience/start'
     | '/practice/$practiceId'
     | '/accessibility/'
     | '/experience/'
@@ -166,6 +176,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/design-system'
+    | '/experience/start'
     | '/practice/$practiceId'
     | '/accessibility'
     | '/experience'
@@ -182,6 +193,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/design-system'
+    | '/experience/start'
     | '/practice/$practiceId'
     | '/accessibility/'
     | '/experience/'
@@ -199,6 +211,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   DesignSystemRoute: typeof DesignSystemRoute
+  ExperienceStartRoute: typeof ExperienceStartRoute
   PracticePracticeIdRoute: typeof PracticePracticeIdRoute
   AccessibilityIndexRoute: typeof AccessibilityIndexRoute
   ExperienceIndexRoute: typeof ExperienceIndexRoute
@@ -247,6 +260,13 @@ declare module '@tanstack/react-router' {
       path: '/experience'
       fullPath: '/experience/'
       preLoaderRoute: typeof ExperienceIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/experience/start': {
+      id: '/experience/start'
+      path: '/experience/start'
+      fullPath: '/experience/start'
+      preLoaderRoute: typeof ExperienceStartRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/learn/': {
@@ -319,6 +339,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   DesignSystemRoute: DesignSystemRoute,
+  ExperienceStartRoute: ExperienceStartRoute,
   PracticePracticeIdRoute: PracticePracticeIdRoute,
   AccessibilityIndexRoute: AccessibilityIndexRoute,
   ExperienceIndexRoute: ExperienceIndexRoute,

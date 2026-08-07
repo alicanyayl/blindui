@@ -1,46 +1,53 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
 
+const hasSpeechSynthesis = typeof window !== 'undefined' && 'speechSynthesis' in window
+
 export function useNarration() {
   const [isSpeaking, setIsSpeaking] = useState(false)
   const [currentTranscript, setCurrentTranscript] = useState('')
-  const synthRef = useRef<SpeechSynthesis | null>(
-    typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null
-  )
+  const isAvailable = hasSpeechSynthesis
+
+  const synthRef = useRef<SpeechSynthesis | null>(hasSpeechSynthesis ? window.speechSynthesis : null)
+
 
   const stop = useCallback(() => {
     if (synthRef.current) {
       synthRef.current.cancel()
-      setIsSpeaking(false)
     }
+    setIsSpeaking(false)
+    setCurrentTranscript('')
   }, [])
 
   const speak = useCallback((text: string, force = false) => {
-    if (!synthRef.current) return
-    
-    // Stop any ongoing speech if forcing
+    // Always update transcript for visual fallback even if speech is unavailable
+    setCurrentTranscript(text)
+
+    if (!synthRef.current) {
+      // No speech available — show transcript briefly, then clear
+      setIsSpeaking(true)
+      const id = setTimeout(() => setIsSpeaking(false), 4000)
+      return () => clearTimeout(id)
+    }
+
     if (force) {
       synthRef.current.cancel()
-    } else if (synthRef.current.speaking) {
-      // If we don't want to force and it's already speaking, we might just queue or skip. 
-      // For now, we queue.
     }
 
     const utterance = new SpeechSynthesisUtterance(text)
     utterance.lang = 'tr-TR'
-    utterance.rate = 1.0
+    utterance.rate = 0.95
     utterance.pitch = 1.0
 
     utterance.onstart = () => {
       setIsSpeaking(true)
       setCurrentTranscript(text)
     }
-    
+
     utterance.onend = () => {
       setIsSpeaking(false)
     }
 
-    utterance.onerror = (e) => {
-      console.error('SpeechSynthesis Error', e)
+    utterance.onerror = () => {
       setIsSpeaking(false)
     }
 
@@ -57,5 +64,5 @@ export function useNarration() {
     }
   }, [])
 
-  return { speak, stop, isSpeaking, currentTranscript, setCurrentTranscript }
+  return { speak, stop, isSpeaking, isAvailable, currentTranscript, setCurrentTranscript }
 }
