@@ -25,6 +25,7 @@ export function ExperienceDocument({ transitionTimerRef, revealTimerRef }: Exper
   const [selectedRadio, setSelectedRadio] = useState('')
   const mainRef = useRef<HTMLElement>(null)
   const focusAnchorRef = useRef<HTMLDivElement>(null)
+  const sectionLinkRef = useRef<HTMLElement>(null)
 
   // Direct element refs for seamless keyboard flow & focus transitions
   const linkTaskRef = useRef<HTMLAnchorElement>(null)
@@ -48,48 +49,27 @@ export function ExperienceDocument({ transitionTimerRef, revealTimerRef }: Exper
   const isPostBlackout = ['visual-return', 'semantic-reveal', 'image-reveal', 'complete'].includes(state.phase)
   const isSkeletonVisible = state.phase === 'semantic-reveal' || state.phase === 'image-reveal' || state.phase === 'complete'
 
-  // ── Seamless Phase Focus Management ────────────────────
-  // Move focus directly to the active control of each phase synchronously on mount
+  // ── Natural Focus Entry on Blackout & Context Changes ───
+  // Set focus to Section 1 on blackout start, allowing natural DOM tab traversal
   React.useLayoutEffect(() => {
-    if (!isBlackoutActive) return
-
-    switch (state.phase) {
-      case 'blackout':
-      case 'link-task':
-        linkTaskRef.current?.focus()
-        break
-      case 'berkeley-interlude':
-        berkeleyBtnRef.current?.focus()
-        break
-      case 'image-task':
-        imageBtnRef.current?.focus()
-        break
-      case 'kant-interlude':
-        kantBtnRef.current?.focus()
-        break
-      case 'form-task': {
-        const firstRadio = formRef.current?.querySelector('input[type="radio"]') as HTMLInputElement | null
-        if (firstRadio) {
-          firstRadio.focus()
-        } else if (sectionFormRef.current) {
-          if (!sectionFormRef.current.hasAttribute('tabindex')) {
-            sectionFormRef.current.setAttribute('tabindex', '-1')
-          }
-          sectionFormRef.current.focus()
+    if (state.phase === 'blackout') {
+      if (sectionLinkRef.current) {
+        if (!sectionLinkRef.current.hasAttribute('tabindex')) {
+          sectionLinkRef.current.setAttribute('tabindex', '-1')
         }
-        break
+        sectionLinkRef.current.focus()
+      } else if (focusAnchorRef.current) {
+        focusAnchorRef.current.focus()
       }
-      case 'husserl-interlude':
-        husserlBtnRef.current?.focus()
-        break
-      case 'ibn-arabi-interlude':
-        ibnBtnRef.current?.focus()
-        break
-      default:
-        focusAnchorRef.current?.focus()
-        break
+    } else if (state.phase === 'visual-return' || state.phase === 'semantic-reveal') {
+      if (mainRef.current) {
+        if (!mainRef.current.hasAttribute('tabindex')) {
+          mainRef.current.setAttribute('tabindex', '-1')
+        }
+        mainRef.current.focus()
+      }
     }
-  }, [state.phase, isBlackoutActive])
+  }, [state.phase])
 
   // ── Scroll Anchoring for Major Transitions ─────────────
   useEffect(() => {
@@ -128,7 +108,7 @@ export function ExperienceDocument({ transitionTimerRef, revealTimerRef }: Exper
     transitionTimerRef.current = setTimeout(() => {
       dispatch({ type: 'SET_PHASE', payload: 'blackout' })
       transitionTimerRef.current = null
-    }, prefersReducedMotion ? 0 : 2000)
+    }, prefersReducedMotion ? 0 : 300)
   }
 
   const handleLinkTask = (e: React.MouseEvent | React.KeyboardEvent) => {
@@ -288,7 +268,7 @@ export function ExperienceDocument({ transitionTimerRef, revealTimerRef }: Exper
           {/* ══════════════════════════════════════════════════
               SECTION 1: Link Task (With STAGE 11 Skeleton Badge)
               ══════════════════════════════════════════════════ */}
-          <section aria-labelledby="section-link" className={`outline-none scroll-mt-24 ${isSkeletonVisible ? 'border border-accent-primary/30 p-6 relative' : ''}`}>
+          <section ref={sectionLinkRef} aria-labelledby="section-link" className={`outline-none scroll-mt-24 ${isSkeletonVisible ? 'border border-accent-primary/30 p-6 relative' : ''}`}>
             {isSkeletonVisible && (
               <span className="absolute -top-3 left-4 font-mono text-[0.65rem] uppercase tracking-widest text-accent-primary bg-bg-base px-2 py-0.5 border border-accent-primary/40 select-none" aria-hidden="true">
                 [SECTION: H2 + LINK]
@@ -472,6 +452,16 @@ export function ExperienceDocument({ transitionTimerRef, revealTimerRef }: Exper
                           setSelectedRadio(label)
                           setFormError('')
                         }}
+                        onClick={() => {
+                          setSelectedRadio(label)
+                          setFormError('')
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === ' ' || e.key === 'Enter') {
+                            setSelectedRadio(label)
+                            setFormError('')
+                          }
+                        }}
                         className="w-4 h-4 accent-accent-primary cursor-pointer"
                         aria-invalid={formError ? 'true' : undefined}
                       />
@@ -537,7 +527,7 @@ export function ExperienceDocument({ transitionTimerRef, revealTimerRef }: Exper
                 onClick={() => handleInterludeNext('ibn-arabi-interlude')}
                 variant="outline"
                 size="sm"
-                aria-label="Son adım"
+                aria-label="Devam et"
               >
                 Devam →
               </Button>

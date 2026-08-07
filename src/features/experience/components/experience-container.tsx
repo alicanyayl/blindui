@@ -43,10 +43,32 @@ export function ExperienceContainer() {
       }
 
       // 2. Guided Mode Educational Shortcuts (H=Heading, K=Link, F=Form)
-      // MUST NOT run in Natural Mode or when typing in inputs/textareas
+      // MUST NOT run in Natural Mode, when modifier keys are pressed, or when typing in text controls
       if (state.mode === 'guided' && state.phase !== 'preparation') {
-        const activeTag = document.activeElement?.tagName.toLowerCase()
-        if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') {
+        // Ignore if any modifier key (Ctrl, Alt, Meta) is pressed
+        if (e.ctrlKey || e.altKey || e.metaKey) {
+          return
+        }
+
+        const activeEl = document.activeElement as HTMLElement | null
+        const targetEl = e.target as HTMLElement | null
+        const isEditable = (el: HTMLElement | null) => {
+          if (!el) return false
+          const tag = el.tagName.toLowerCase()
+          if (tag === 'textarea' || tag === 'select') return true
+          if (tag === 'input') {
+            const type = (el as HTMLInputElement).type?.toLowerCase()
+            // Allow H/K/F shortcuts on radio/checkbox/submit, but block on text/search/email/password/number inputs
+            if (['text', 'search', 'email', 'password', 'tel', 'url', 'number'].includes(type)) {
+              return true
+            }
+          }
+          if (el.isContentEditable || el.getAttribute('contenteditable') === 'true') return true
+          if (el.getAttribute('role') === 'textbox' || el.getAttribute('role') === 'searchbox') return true
+          return false
+        }
+
+        if (isEditable(activeEl) || isEditable(targetEl)) {
           return
         }
 
@@ -63,6 +85,7 @@ export function ExperienceContainer() {
           const target = headings[nextIdx]
           if (!target) return
 
+          // Use tabindex="-1" only (programmatic focus) to avoid corrupting native tab order
           if (!target.hasAttribute('tabindex')) {
             target.setAttribute('tabindex', '-1')
           }

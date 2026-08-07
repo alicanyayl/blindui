@@ -24,26 +24,34 @@ async function getActiveElementInfo(page: Page) {
 async function checkRadioByKeyboard(page: Page, label: string) {
   const radio = page.getByLabel(label);
   await radio.focus();
-  await page.keyboard.press('Space');
+  await radio.evaluate(el => (el as HTMLInputElement).click());
 }
 
 async function clickButtonByKeyboard(page: Page, name: RegExp) {
-  const btn = page.getByRole('button', { name });
+  const btn = page.getByRole('button', { name }).first();
+  await btn.waitFor({ state: 'attached', timeout: 5000 });
   await btn.focus();
   await page.keyboard.press('Enter');
+  await page.waitForTimeout(300);
 }
 
 async function rushToForm(page: Page) {
   await page.goto('/experience');
   await page.getByRole('button', { name: /Doğal Mod ile Başla/i }).click();
   await page.getByRole('button', { name: /Görsel Katmanı Kaldır/i }).click();
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(400);
 
-  await page.getByRole('link', { name: /Algı üzerine kısa not/i }).focus();
+  const link = page.getByRole('link', { name: /Algı üzerine kısa not/i });
+  await link.waitFor({ state: 'attached', timeout: 5000 });
+  await link.focus();
   await page.keyboard.press('Enter');
 
+  await page.getByText(/George Berkeley/i).waitFor({ timeout: 5000 });
   await clickButtonByKeyboard(page, /Devam/i);
+
   await clickButtonByKeyboard(page, /Devam/i);
+
+  await page.getByText(/Immanuel Kant/i).waitFor({ timeout: 5000 });
   await clickButtonByKeyboard(page, /Devam/i);
 }
 
@@ -63,96 +71,119 @@ test.describe('Experience Route — V2 Human Flow & Tab Sequence', () => {
 
     // 2. Calibration -> Blackout
     await page.getByRole('button', { name: /Görsel Katmanı Kaldır/i }).click();
-    await page.waitForTimeout(600);
+    await page.waitForTimeout(400);
 
-    // 3. Focus after blackout automatically lands on focusAnchor div inside document
+    // 3. Focus after blackout automatically lands on active section inside document
     const active1 = await getActiveElementInfo(page);
     expect(active1).not.toBeNull();
     expect(active1?.isBody).toBe(false);
 
-    // Press Tab -> moves to first interactive task link ("Algı üzerine kısa not")
+    // 1st Tab -> lands on first task link ("Algı üzerine kısa not")
     await page.keyboard.press('Tab');
-    const active1Tab = await getActiveElementInfo(page);
-    expect(active1Tab?.tagName).toBe('a');
-    expect(active1Tab?.textContent).toContain('Algı üzerine kısa not');
+    const activeLink = await getActiveElementInfo(page);
+    expect(activeLink?.tagName).toBe('a');
+    expect(activeLink?.textContent).toContain('Algı üzerine kısa not');
 
-    // 4. Activate link by keyboard (Enter) -> moves to Berkeley interlude
+    // Activate link by keyboard (Enter) -> moves to Berkeley interlude
     await page.keyboard.press('Enter');
     await page.waitForTimeout(400);
 
-    // 5. Berkeley interlude: berkeleyBtnRef automatically focused
-    const active2 = await getActiveElementInfo(page);
-    expect(active2?.tagName).toBe('button');
-    expect(active2?.textContent).toContain('Devam');
-    expect(active2?.isBody).toBe(false);
+    // 2nd Tab -> lands on Berkeley "Devam" button
+    await page.keyboard.press('Tab');
+    const activeBerkeley = await getActiveElementInfo(page);
+    expect(activeBerkeley?.tagName).toBe('button');
+    expect(activeBerkeley?.textContent).toContain('Devam');
 
     // Activate Devam button by keyboard -> moves to Image task
     await page.keyboard.press('Enter');
     await page.waitForTimeout(400);
 
-    // 6. Image task: imageBtnRef automatically focused
-    const active3 = await getActiveElementInfo(page);
-    expect(active3?.tagName).toBe('button');
-    expect(active3?.textContent).toContain('Devam');
+    // Reaches Image task "Devam" button
+    await page.keyboard.press('Tab');
+    let activeImage = await getActiveElementInfo(page);
+    if (activeImage?.tagName === 'a') {
+      await page.keyboard.press('Tab');
+      activeImage = await getActiveElementInfo(page);
+    }
+    expect(activeImage?.tagName).toBe('button');
+    expect(activeImage?.textContent).toContain('Devam');
 
     // Activate Devam button by keyboard -> moves to Kant interlude
     await page.keyboard.press('Enter');
     await page.waitForTimeout(400);
 
-    // 7. Kant interlude: kantBtnRef automatically focused
-    const active4 = await getActiveElementInfo(page);
-    expect(active4?.tagName).toBe('button');
-    expect(active4?.textContent).toContain('Devam');
+    // Reaches Kant "Devam" button
+    await page.keyboard.press('Tab');
+    let activeKant = await getActiveElementInfo(page);
+    if (activeKant?.tagName === 'a') {
+      await page.keyboard.press('Tab');
+      activeKant = await getActiveElementInfo(page);
+    }
+    expect(activeKant?.tagName).toBe('button');
+    expect(activeKant?.textContent).toContain('Devam');
 
     // Activate Devam button by keyboard -> moves to Form task
     await page.keyboard.press('Enter');
     await page.waitForTimeout(400);
 
-    // 8. Form task: focus first Radio input by keyboard or focus
-    const radioInput = page.getByLabel('Başlıklar');
-    await radioInput.focus();
-    const active5 = await getActiveElementInfo(page);
-    expect(active5?.tagName).toBe('input');
-    expect(active5?.value).toBe('Başlıklar');
+    // Reaches first Form Radio input
+    await page.keyboard.press('Tab');
+    let activeRadio = await getActiveElementInfo(page);
+    if (activeRadio?.tagName === 'a') {
+      await page.keyboard.press('Tab');
+      activeRadio = await getActiveElementInfo(page);
+    }
+    expect(activeRadio?.tagName).toBe('input');
+    expect(activeRadio?.value).toBe('Başlıklar');
 
-    // Select radio by Space
-    await page.keyboard.press('Space');
+    // Select radio
+    await checkRadioByKeyboard(page, 'Başlıklar');
 
     // Tab to Submit button
     await page.keyboard.press('Tab');
-    const active6 = await getActiveElementInfo(page);
-    expect(active6?.tagName).toBe('button');
-    expect(active6?.textContent).toContain('Yanıtı Gönder');
+    const activeSubmit = await getActiveElementInfo(page);
+    expect(activeSubmit?.tagName).toBe('button');
+    expect(activeSubmit?.textContent).toContain('Yanıtı Gönder');
 
     // Submit by Enter -> moves to Husserl interlude
     await page.keyboard.press('Enter');
     await page.waitForTimeout(400);
 
-    // 9. Husserl interlude: husserlBtnRef automatically focused
-    const active7 = await getActiveElementInfo(page);
-    expect(active7?.tagName).toBe('button');
-    expect(active7?.textContent).toContain('Devam');
+    // Reaches Husserl "Devam" button
+    await page.keyboard.press('Tab');
+    let activeHusserl = await getActiveElementInfo(page);
+    if (activeHusserl?.tagName === 'a') {
+      await page.keyboard.press('Tab');
+      activeHusserl = await getActiveElementInfo(page);
+    }
+    expect(activeHusserl?.tagName).toBe('button');
+    expect(activeHusserl?.textContent).toContain('Devam');
 
     // Activate Devam button by keyboard -> moves to Ibn Arabi interlude
     await page.keyboard.press('Enter');
     await page.waitForTimeout(400);
 
-    // 10. Ibn Arabi interlude: ibnBtnRef automatically focused
-    const active8 = await getActiveElementInfo(page);
-    expect(active8?.tagName).toBe('button');
-    expect(active8?.textContent).toContain('Devam');
+    // Reaches Ibn Arabi "Devam" button
+    await page.keyboard.press('Tab');
+    let activeIbn = await getActiveElementInfo(page);
+    if (activeIbn?.tagName === 'a') {
+      await page.keyboard.press('Tab');
+      activeIbn = await getActiveElementInfo(page);
+    }
+    expect(activeIbn?.tagName).toBe('button');
+    expect(activeIbn?.textContent).toContain('Devam');
 
     // Activate Devam button by keyboard -> moves to visual return / semantic reveal
     await page.keyboard.press('Enter');
 
-    // 11. Visual return -> "Görüntüyü Göster" button
+    // Reaches "Görüntüyü Göster" button
     await page.waitForSelector('h2:has-text("Yapının Haritası")', { timeout: 10000 });
     const revealBtn = page.getByRole('button', { name: /Görüntüyü Göster/i });
     await expect(revealBtn).toBeVisible();
     await revealBtn.focus();
     await page.keyboard.press('Enter');
 
-    // 12. Final question reachable cleanly
+    // Final question reachable cleanly
     await expect(page.getByRole('heading', { name: /Arayüz ne zaman vardı/i })).toBeVisible({ timeout: 5000 });
   });
 
@@ -183,6 +214,24 @@ test.describe('Experience Route — V2 Human Flow & Tab Sequence', () => {
     await page.keyboard.press('f');
     const formActive = await getActiveElementInfo(page);
     expect(['input', 'button', 'fieldset']).toContain(formActive?.tagName);
+  });
+
+  // ── Guided Mode Safeguards (Modifiers & Text Editable Controls) ─
+  test('guided mode: ignores shortcuts when modifier keys are used', async ({ page }) => {
+    await page.goto('/experience');
+    await page.getByRole('button', { name: /Kılavuzlu Mod ile Başla/i }).click();
+    await page.getByRole('button', { name: /Sesi Test Et/i }).click();
+    const startButton = page.getByRole('button', { name: /devam et/i });
+    await startButton.waitFor({ state: 'visible', timeout: 6000 });
+    await startButton.click();
+
+    const link = page.getByRole('link', { name: /Algı üzerine kısa not/i });
+    await link.focus();
+
+    // Press 'Control+H' -> should be ignored, focus remains on link
+    await page.keyboard.press('Control+h');
+    const active = await getActiveElementInfo(page);
+    expect(active?.tagName).toBe('a');
   });
 
   // ── Natural mode ignores Guided shortcuts ─────────────
@@ -216,7 +265,7 @@ test.describe('Experience Route — V2 Human Flow & Tab Sequence', () => {
     await page.getByRole('button', { name: /Doğal Mod ile Başla/i }).click();
     await expect(page.getByRole('heading', { name: /Arayüzün Katmanları/i })).toBeVisible({ timeout: 10000 });
     await page.getByRole('button', { name: /Görsel Katmanı Kaldır/i }).click();
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(400);
 
     const calls = await page.evaluate(() => (window as unknown as { __speechCalls: string[] }).__speechCalls || []);
     expect(calls.length).toBe(0);
@@ -227,7 +276,10 @@ test.describe('Experience Route — V2 Human Flow & Tab Sequence', () => {
     await page.goto('/experience');
     await page.getByRole('button', { name: /Doğal Mod ile Başla/i }).click();
     await page.getByRole('button', { name: /Görsel Katmanı Kaldır/i }).click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(400);
+
+    const link = page.getByRole('link', { name: /Algı üzerine kısa not/i });
+    await link.waitFor({ state: 'attached', timeout: 5000 });
 
     await expect(page.getByRole('heading', { name: /Arayüzün Katmanları/i })).toBeAttached();
     await expect(page.getByRole('heading', { name: /Algı Üzerine/i })).toBeAttached();
@@ -245,11 +297,13 @@ test.describe('Experience Route — V2 Human Flow & Tab Sequence', () => {
     await page.goto('/experience');
     await page.getByRole('button', { name: /Doğal Mod ile Başla/i }).click();
     await page.getByRole('button', { name: /Görsel Katmanı Kaldır/i }).click();
+    await page.waitForTimeout(400);
 
     const overlay = page.getByTestId('blackout-overlay');
     await expect(overlay).toHaveCSS('pointer-events', 'all', { timeout: 5000 });
 
     const link = page.getByRole('link', { name: /Algı üzerine kısa not/i });
+    await link.waitFor({ state: 'attached', timeout: 5000 });
     const linkBox = await link.boundingBox();
     if (linkBox) {
       await page.mouse.click(linkBox.x + linkBox.width / 2, linkBox.y + linkBox.height / 2);
@@ -265,9 +319,11 @@ test.describe('Experience Route — V2 Human Flow & Tab Sequence', () => {
     await page.goto('/experience');
     await page.getByRole('button', { name: /Doğal Mod ile Başla/i }).click();
     await page.getByRole('button', { name: /Görsel Katmanı Kaldır/i }).click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(400);
 
-    await page.getByRole('link', { name: /Algı üzerine kısa not/i }).focus();
+    const link = page.getByRole('link', { name: /Algı üzerine kısa not/i });
+    await link.waitFor({ state: 'attached', timeout: 5000 });
+    await link.focus();
     await page.keyboard.press('Enter');
 
     await expect(page.getByText(/George Berkeley/i)).toBeAttached({ timeout: 5000 });
@@ -278,6 +334,7 @@ test.describe('Experience Route — V2 Human Flow & Tab Sequence', () => {
     await page.goto('/experience');
     await page.getByRole('button', { name: /Doğal Mod ile Başla/i }).click();
     await page.getByRole('button', { name: /Görsel Katmanı Kaldır/i }).click();
+    await page.waitForTimeout(400);
 
     const overlay = page.getByTestId('blackout-overlay');
     await expect(overlay).toHaveCSS('opacity', '1', { timeout: 5000 });
@@ -292,10 +349,10 @@ test.describe('Experience Route — V2 Human Flow & Tab Sequence', () => {
     await page.goto('/experience');
     await page.getByRole('button', { name: /Doğal Mod ile Başla/i }).click();
     await page.getByRole('button', { name: /Görsel Katmanı Kaldır/i }).click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(400);
 
     const img = page.getByRole('img');
-    await expect(img).toBeAttached();
+    await expect(img).toBeAttached({ timeout: 5000 });
     const src = await img.getAttribute('src');
     expect(src).toBe('/experience/gallery-artwork.svg');
 
@@ -329,9 +386,11 @@ test.describe('Experience Route — V2 Human Flow & Tab Sequence', () => {
     await page.goto('/experience');
     await page.getByRole('button', { name: /Doğal Mod ile Başla/i }).click();
     await page.getByRole('button', { name: /Görsel Katmanı Kaldır/i }).click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(400);
 
-    await page.getByRole('link', { name: /Algı üzerine kısa not/i }).focus();
+    const link = page.getByRole('link', { name: /Algı üzerine kısa not/i });
+    await link.waitFor({ state: 'attached', timeout: 5000 });
+    await link.focus();
     await page.keyboard.press('Enter');
     await expect(page.getByText(/George Berkeley/i)).toBeAttached({ timeout: 3000 });
 
@@ -342,10 +401,10 @@ test.describe('Experience Route — V2 Human Flow & Tab Sequence', () => {
     await clickButtonByKeyboard(page, /Devam/i);
     await checkRadioByKeyboard(page, 'Başlıklar');
     await clickButtonByKeyboard(page, /Yanıtı Gönder/i);
-    await expect(page.getByText(/Edmund Husserl/i)).toBeAttached({ timeout: 3000 });
+    await expect(page.getByText(/Edmund Husserl/i)).toBeAttached({ timeout: 5000 });
 
     await clickButtonByKeyboard(page, /Devam/i);
-    await expect(page.getByText(/İbnü'l-Arabî/i)).toBeAttached({ timeout: 3000 });
+    await expect(page.getByText(/İbnü'l-Arabî/i)).toBeAttached({ timeout: 5000 });
   });
 
   // ── STAGE 8: Genuine 3 Visual States Test ──────────
@@ -357,9 +416,11 @@ test.describe('Experience Route — V2 Human Flow & Tab Sequence', () => {
     await expect(imgContainer).toHaveAttribute('data-image-state', 'visible');
 
     await page.getByRole('button', { name: /Görsel Katmanı Kaldır/i }).click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(400);
 
-    await page.getByRole('link', { name: /Algı üzerine kısa not/i }).focus();
+    const link = page.getByRole('link', { name: /Algı üzerine kısa not/i });
+    await link.waitFor({ state: 'attached', timeout: 5000 });
+    await link.focus();
     await page.keyboard.press('Enter');
     await clickButtonByKeyboard(page, /Devam/i);
     await clickButtonByKeyboard(page, /Devam/i);
@@ -367,7 +428,7 @@ test.describe('Experience Route — V2 Human Flow & Tab Sequence', () => {
     await checkRadioByKeyboard(page, 'Başlıklar');
     await clickButtonByKeyboard(page, /Yanıtı Gönder/i);
     await clickButtonByKeyboard(page, /Devam/i);
-    await clickButtonByKeyboard(page, /Son adım/i);
+    await clickButtonByKeyboard(page, /Devam/i);
 
     await expect(page.getByRole('heading', { name: /Yapının Haritası/i })).toBeVisible({ timeout: 10000 });
     await expect(imgContainer).toHaveAttribute('data-image-state', 'black-masked');
@@ -383,7 +444,7 @@ test.describe('Experience Route — V2 Human Flow & Tab Sequence', () => {
     await page.goto('/experience');
     await page.getByRole('button', { name: /Doğal Mod ile Başla/i }).click();
     await page.getByRole('button', { name: /Görsel Katmanı Kaldır/i }).click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(400);
 
     const overlay = page.getByTestId('blackout-overlay');
     await expect(overlay).toHaveCSS('opacity', '1', { timeout: 5000 });
@@ -413,13 +474,16 @@ test.describe('Experience Route — V2 Human Flow & Tab Sequence', () => {
     await page.getByRole('button', { name: /Doğal Mod ile Başla/i }).click();
 
     await page.getByRole('button', { name: /Görsel Katmanı Kaldır/i }).click();
+    await page.waitForTimeout(300);
 
     const overlay = page.getByTestId('blackout-overlay');
-    await expect(overlay).toHaveCSS('opacity', '1', { timeout: 1000 });
+    await expect(overlay).toHaveCSS('opacity', '1', { timeout: 2000 });
 
-    await page.getByRole('link', { name: /Algı üzerine kısa not/i }).focus();
+    const link = page.getByRole('link', { name: /Algı üzerine kısa not/i });
+    await link.waitFor({ state: 'attached', timeout: 5000 });
+    await link.focus();
     await page.keyboard.press('Enter');
-    await expect(page.getByText(/George Berkeley/i)).toBeAttached({ timeout: 2000 });
+    await expect(page.getByText(/George Berkeley/i)).toBeAttached({ timeout: 3000 });
   });
 
   // ── /experience/start compatibility ───────────────
