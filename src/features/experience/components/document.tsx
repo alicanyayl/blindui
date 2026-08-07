@@ -34,7 +34,8 @@ export function ExperienceDocument({ transitionTimerRef, revealTimerRef }: Exper
   const husserlBtnRef = useRef<HTMLButtonElement>(null)
   const ibnBtnRef = useRef<HTMLButtonElement>(null)
 
-  // Section refs for scroll anchoring
+  // Section refs for focus entry & scroll anchoring
+  const sectionFormRef = useRef<HTMLElement>(null)
   const calibrationRef = useRef<HTMLDivElement>(null)
   const skeletonRef = useRef<HTMLDivElement>(null)
   const finalQuestionRef = useRef<HTMLDivElement>(null)
@@ -446,7 +447,7 @@ export function ExperienceDocument({ transitionTimerRef, revealTimerRef }: Exper
           {/* ══════════════════════════════════════════════════
               SECTION 3: Form Task (With STAGE 11 Skeleton Badge)
               ══════════════════════════════════════════════════ */}
-          <section aria-labelledby="section-form" className={`outline-none scroll-mt-24 ${isSkeletonVisible ? 'border border-accent-primary/30 p-6 relative' : ''}`}>
+          <section ref={sectionFormRef} tabIndex={-1} aria-labelledby="section-form" className={`outline-none scroll-mt-24 ${isSkeletonVisible ? 'border border-accent-primary/30 p-6 relative' : ''}`}>
             {isSkeletonVisible && (
               <span className="absolute -top-3 left-4 font-mono text-[0.65rem] uppercase tracking-widest text-accent-primary bg-bg-base px-2 py-0.5 border border-accent-primary/40 select-none" aria-hidden="true">
                 [FORM: FIELDSET + RADIOS + SUBMIT]
