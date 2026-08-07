@@ -49,50 +49,46 @@ export function ExperienceDocument({ transitionTimerRef, revealTimerRef }: Exper
   const isSkeletonVisible = state.phase === 'semantic-reveal' || state.phase === 'image-reveal' || state.phase === 'complete'
 
   // ── Seamless Phase Focus Management ────────────────────
-  // Move focus directly to the active control of each phase so Tab & Enter flow naturally
+  // Move focus directly to the active control of each phase synchronously on mount
   React.useLayoutEffect(() => {
     if (!isBlackoutActive) return
 
-    const timer = setTimeout(() => {
-      switch (state.phase) {
-        case 'blackout':
-        case 'link-task':
-          linkTaskRef.current?.focus()
-          break
-        case 'berkeley-interlude':
-          berkeleyBtnRef.current?.focus()
-          break
-        case 'image-task':
-          imageBtnRef.current?.focus()
-          break
-        case 'kant-interlude':
-          kantBtnRef.current?.focus()
-          break
-        case 'form-task': {
-          const firstRadio = formRef.current?.querySelector('input[type="radio"]') as HTMLInputElement | null
-          if (firstRadio) {
-            firstRadio.focus()
-          } else if (sectionFormRef.current) {
-            if (!sectionFormRef.current.hasAttribute('tabindex')) {
-              sectionFormRef.current.setAttribute('tabindex', '-1')
-            }
-            sectionFormRef.current.focus()
+    switch (state.phase) {
+      case 'blackout':
+      case 'link-task':
+        linkTaskRef.current?.focus()
+        break
+      case 'berkeley-interlude':
+        berkeleyBtnRef.current?.focus()
+        break
+      case 'image-task':
+        imageBtnRef.current?.focus()
+        break
+      case 'kant-interlude':
+        kantBtnRef.current?.focus()
+        break
+      case 'form-task': {
+        const firstRadio = formRef.current?.querySelector('input[type="radio"]') as HTMLInputElement | null
+        if (firstRadio) {
+          firstRadio.focus()
+        } else if (sectionFormRef.current) {
+          if (!sectionFormRef.current.hasAttribute('tabindex')) {
+            sectionFormRef.current.setAttribute('tabindex', '-1')
           }
-          break
+          sectionFormRef.current.focus()
         }
-        case 'husserl-interlude':
-          husserlBtnRef.current?.focus()
-          break
-        case 'ibn-arabi-interlude':
-          ibnBtnRef.current?.focus()
-          break
-        default:
-          focusAnchorRef.current?.focus()
-          break
+        break
       }
-    }, 50)
-
-    return () => clearTimeout(timer)
+      case 'husserl-interlude':
+        husserlBtnRef.current?.focus()
+        break
+      case 'ibn-arabi-interlude':
+        ibnBtnRef.current?.focus()
+        break
+      default:
+        focusAnchorRef.current?.focus()
+        break
+    }
   }, [state.phase, isBlackoutActive])
 
   // ── Scroll Anchoring for Major Transitions ─────────────
