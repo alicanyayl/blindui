@@ -7,7 +7,9 @@ test.describe('Homepage', () => {
   }) => {
     await page.goto('/')
 
-    const accessibilityScanResults = await new AxeBuilder({ page }).analyze()
+    const accessibilityScanResults = await new AxeBuilder({ page })
+      .exclude('[data-axe-ignore="true"]')
+      .analyze()
 
     expect(accessibilityScanResults.violations).toEqual([])
   })

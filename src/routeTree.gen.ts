@@ -10,33 +10,206 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as DesignSystemRouteImport } from './routes/design-system'
+import { Route as AccessibilityIndexRouteImport } from './routes/accessibility/index'
+import { Route as ExperienceIndexRouteImport } from './routes/experience/index'
+import { Route as LearnIndexRouteImport } from './routes/learn/index'
+import { Route as PracticeIndexRouteImport } from './routes/practice/index'
+import { Route as PracticePracticeIdRouteImport } from './routes/practice/$practiceId'
+import { Route as SiteCheckIndexRouteImport } from './routes/site-check/index'
+import { Route as ToolsIndexRouteImport } from './routes/tools/index'
+import { Route as AccessibilityLabIndexRouteImport } from './routes/accessibility/lab/index'
+import { Route as AccessibilityLabLabIdRouteImport } from './routes/accessibility/lab/$labId'
+import { Route as LearnCategoryIdIndexRouteImport } from './routes/learn/$categoryId/index'
+import { Route as LearnCategoryIdSlugRouteImport } from './routes/learn/$categoryId/$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesignSystemRoute = DesignSystemRouteImport.update({
+  id: '/design-system',
+  path: '/design-system',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccessibilityIndexRoute = AccessibilityIndexRouteImport.update({
+  id: '/accessibility/',
+  path: '/accessibility/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExperienceIndexRoute = ExperienceIndexRouteImport.update({
+  id: '/experience/',
+  path: '/experience/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnIndexRoute = LearnIndexRouteImport.update({
+  id: '/learn/',
+  path: '/learn/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PracticeIndexRoute = PracticeIndexRouteImport.update({
+  id: '/practice/',
+  path: '/practice/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PracticePracticeIdRoute = PracticePracticeIdRouteImport.update({
+  id: '/practice/$practiceId',
+  path: '/practice/$practiceId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SiteCheckIndexRoute = SiteCheckIndexRouteImport.update({
+  id: '/site-check/',
+  path: '/site-check/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsIndexRoute = ToolsIndexRouteImport.update({
+  id: '/tools/',
+  path: '/tools/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccessibilityLabIndexRoute = AccessibilityLabIndexRouteImport.update({
+  id: '/accessibility/lab/',
+  path: '/accessibility/lab/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccessibilityLabLabIdRoute = AccessibilityLabLabIdRouteImport.update({
+  id: '/accessibility/lab/$labId',
+  path: '/accessibility/lab/$labId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnCategoryIdIndexRoute = LearnCategoryIdIndexRouteImport.update({
+  id: '/learn/$categoryId/',
+  path: '/learn/$categoryId/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnCategoryIdSlugRoute = LearnCategoryIdSlugRouteImport.update({
+  id: '/learn/$categoryId/$slug',
+  path: '/learn/$categoryId/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/design-system': typeof DesignSystemRoute
+  '/practice/$practiceId': typeof PracticePracticeIdRoute
+  '/accessibility/': typeof AccessibilityIndexRoute
+  '/experience/': typeof ExperienceIndexRoute
+  '/learn/': typeof LearnIndexRoute
+  '/practice/': typeof PracticeIndexRoute
+  '/site-check/': typeof SiteCheckIndexRoute
+  '/tools/': typeof ToolsIndexRoute
+  '/accessibility/lab/$labId': typeof AccessibilityLabLabIdRoute
+  '/learn/$categoryId/$slug': typeof LearnCategoryIdSlugRoute
+  '/accessibility/lab/': typeof AccessibilityLabIndexRoute
+  '/learn/$categoryId/': typeof LearnCategoryIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/design-system': typeof DesignSystemRoute
+  '/practice/$practiceId': typeof PracticePracticeIdRoute
+  '/accessibility': typeof AccessibilityIndexRoute
+  '/experience': typeof ExperienceIndexRoute
+  '/learn': typeof LearnIndexRoute
+  '/practice': typeof PracticeIndexRoute
+  '/site-check': typeof SiteCheckIndexRoute
+  '/tools': typeof ToolsIndexRoute
+  '/accessibility/lab/$labId': typeof AccessibilityLabLabIdRoute
+  '/learn/$categoryId/$slug': typeof LearnCategoryIdSlugRoute
+  '/accessibility/lab': typeof AccessibilityLabIndexRoute
+  '/learn/$categoryId': typeof LearnCategoryIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/design-system': typeof DesignSystemRoute
+  '/practice/$practiceId': typeof PracticePracticeIdRoute
+  '/accessibility/': typeof AccessibilityIndexRoute
+  '/experience/': typeof ExperienceIndexRoute
+  '/learn/': typeof LearnIndexRoute
+  '/practice/': typeof PracticeIndexRoute
+  '/site-check/': typeof SiteCheckIndexRoute
+  '/tools/': typeof ToolsIndexRoute
+  '/accessibility/lab/$labId': typeof AccessibilityLabLabIdRoute
+  '/learn/$categoryId/$slug': typeof LearnCategoryIdSlugRoute
+  '/accessibility/lab/': typeof AccessibilityLabIndexRoute
+  '/learn/$categoryId/': typeof LearnCategoryIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/design-system'
+    | '/practice/$practiceId'
+    | '/accessibility/'
+    | '/experience/'
+    | '/learn/'
+    | '/practice/'
+    | '/site-check/'
+    | '/tools/'
+    | '/accessibility/lab/$labId'
+    | '/learn/$categoryId/$slug'
+    | '/accessibility/lab/'
+    | '/learn/$categoryId/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/about'
+    | '/design-system'
+    | '/practice/$practiceId'
+    | '/accessibility'
+    | '/experience'
+    | '/learn'
+    | '/practice'
+    | '/site-check'
+    | '/tools'
+    | '/accessibility/lab/$labId'
+    | '/learn/$categoryId/$slug'
+    | '/accessibility/lab'
+    | '/learn/$categoryId'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/design-system'
+    | '/practice/$practiceId'
+    | '/accessibility/'
+    | '/experience/'
+    | '/learn/'
+    | '/practice/'
+    | '/site-check/'
+    | '/tools/'
+    | '/accessibility/lab/$labId'
+    | '/learn/$categoryId/$slug'
+    | '/accessibility/lab/'
+    | '/learn/$categoryId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  DesignSystemRoute: typeof DesignSystemRoute
+  PracticePracticeIdRoute: typeof PracticePracticeIdRoute
+  AccessibilityIndexRoute: typeof AccessibilityIndexRoute
+  ExperienceIndexRoute: typeof ExperienceIndexRoute
+  LearnIndexRoute: typeof LearnIndexRoute
+  PracticeIndexRoute: typeof PracticeIndexRoute
+  SiteCheckIndexRoute: typeof SiteCheckIndexRoute
+  ToolsIndexRoute: typeof ToolsIndexRoute
+  AccessibilityLabLabIdRoute: typeof AccessibilityLabLabIdRoute
+  LearnCategoryIdSlugRoute: typeof LearnCategoryIdSlugRoute
+  AccessibilityLabIndexRoute: typeof AccessibilityLabIndexRoute
+  LearnCategoryIdIndexRoute: typeof LearnCategoryIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +221,115 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/design-system': {
+      id: '/design-system'
+      path: '/design-system'
+      fullPath: '/design-system'
+      preLoaderRoute: typeof DesignSystemRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accessibility/': {
+      id: '/accessibility/'
+      path: '/accessibility'
+      fullPath: '/accessibility/'
+      preLoaderRoute: typeof AccessibilityIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/experience/': {
+      id: '/experience/'
+      path: '/experience'
+      fullPath: '/experience/'
+      preLoaderRoute: typeof ExperienceIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/': {
+      id: '/learn/'
+      path: '/learn'
+      fullPath: '/learn/'
+      preLoaderRoute: typeof LearnIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/practice/': {
+      id: '/practice/'
+      path: '/practice'
+      fullPath: '/practice/'
+      preLoaderRoute: typeof PracticeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/practice/$practiceId': {
+      id: '/practice/$practiceId'
+      path: '/practice/$practiceId'
+      fullPath: '/practice/$practiceId'
+      preLoaderRoute: typeof PracticePracticeIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/site-check/': {
+      id: '/site-check/'
+      path: '/site-check'
+      fullPath: '/site-check/'
+      preLoaderRoute: typeof SiteCheckIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/': {
+      id: '/tools/'
+      path: '/tools'
+      fullPath: '/tools/'
+      preLoaderRoute: typeof ToolsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accessibility/lab/': {
+      id: '/accessibility/lab/'
+      path: '/accessibility/lab'
+      fullPath: '/accessibility/lab/'
+      preLoaderRoute: typeof AccessibilityLabIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accessibility/lab/$labId': {
+      id: '/accessibility/lab/$labId'
+      path: '/accessibility/lab/$labId'
+      fullPath: '/accessibility/lab/$labId'
+      preLoaderRoute: typeof AccessibilityLabLabIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/$categoryId/': {
+      id: '/learn/$categoryId/'
+      path: '/learn/$categoryId'
+      fullPath: '/learn/$categoryId/'
+      preLoaderRoute: typeof LearnCategoryIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/$categoryId/$slug': {
+      id: '/learn/$categoryId/$slug'
+      path: '/learn/$categoryId/$slug'
+      fullPath: '/learn/$categoryId/$slug'
+      preLoaderRoute: typeof LearnCategoryIdSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  DesignSystemRoute: DesignSystemRoute,
+  PracticePracticeIdRoute: PracticePracticeIdRoute,
+  AccessibilityIndexRoute: AccessibilityIndexRoute,
+  ExperienceIndexRoute: ExperienceIndexRoute,
+  LearnIndexRoute: LearnIndexRoute,
+  PracticeIndexRoute: PracticeIndexRoute,
+  SiteCheckIndexRoute: SiteCheckIndexRoute,
+  ToolsIndexRoute: ToolsIndexRoute,
+  AccessibilityLabLabIdRoute: AccessibilityLabLabIdRoute,
+  LearnCategoryIdSlugRoute: LearnCategoryIdSlugRoute,
+  AccessibilityLabIndexRoute: AccessibilityLabIndexRoute,
+  LearnCategoryIdIndexRoute: LearnCategoryIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

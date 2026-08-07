@@ -5,35 +5,47 @@
  * Direction A: "Signal & Noise" — Editorial Typography
  */
 @theme {
-  /* Backgrounds */
-  --color-bg-primary: #141414;
-  --color-bg-surface: #1c1c1c;
-  --color-bg-subtle: #242424;
-  --color-bg-overlay: rgba(0, 0, 0, 0.6);
+  /* Surfaces */
+  --color-surface-canvas: #0e0d0b;
+  --color-surface-ink: #151410;
+  --color-surface-ink-soft: #252420;
+  --color-surface-paper: #fdfaf5;
+  --color-surface-paper-muted: #f5f1e8;
+  --color-surface-technical: #edeae0;
+  --color-surface-elevated: #1d1c17;
+
+  /* Since Tailwind v4 Maps "--color-bg-primary" etc we should define our bg colors as well or map them directly */
+  --color-bg-primary: var(--color-surface-ink);
+  --color-bg-surface: var(--color-surface-ink-soft);
+  --color-bg-subtle: var(--color-surface-elevated);
+  --color-bg-light: var(--color-surface-paper);
+  --color-bg-light-muted: var(--color-surface-paper-muted);
 
   /* Text */
-  --color-text-primary: #f0ebe3;
-  --color-text-secondary: #a39e96;
-  --color-text-muted: #6b6660;
+  --color-text-primary: #f0ebe0;
+  --color-text-secondary: #a09a8c;
+  --color-text-muted: #5e5a52;
+  --color-text-inverse: #1a1916;
+  --color-text-inverse-muted: #5a5750;
 
-  /* Accents */
-  --color-accent-primary: #d4a847;
-  --color-accent-primary-dim: #a6832f;
-  --color-accent-safe: #2d9b7a;
-  --color-accent-danger: #d4574e;
-  --color-accent-warning: #d49547;
+  /* Signals */
+  --color-signal-amber: #d4920a;
+  --color-signal-verified: #0a7a5a;
+  --color-signal-warning: #d4920a;
+  --color-signal-danger: #c8442a;
+  --color-signal-information: #0a7a5a;
 
-  /* Borders */
-  --color-border: #2a2a2a;
-  --color-border-strong: #3a3a3a;
-
-  /* Focus */
-  --color-focus-ring: #d4a847;
+  /* Structure */
+  --color-border: #2e2c26;
+  --color-border-light: #d8d4c8;
+  --color-divider: #2e2c26;
+  --color-focus: #d4920a;
+  --color-selection: #d4920a;
 
   /* Typography - Font Families */
-  --font-display: 'Newsreader', 'Georgia', serif;
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --font-display: 'Fraunces', 'Georgia', serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Space Mono', 'JetBrains Mono', monospace;
 
   /* Typography - Font Sizes */
   --text-display-xl: 4.5rem;
@@ -48,41 +60,34 @@
 
   /* Spacing */
   --spacing-page-x: clamp(1.5rem, 5vw, 6rem);
-
-  /* Transitions */
-  --duration-fast: 150ms;
-  --duration-normal: 300ms;
-  --duration-slow: 500ms;
-
-  /* Radius */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
 }
 
-/*
- * Global Styles
- */
-html {
-  color-scheme: dark;
-}
+@layer base {
+  :root {
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-body {
-  font-family: var(--font-sans);
-  background-color: var(--color-bg-primary);
-  color: var(--color-text-primary);
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+  body {
+    margin: 0;
+    min-height: 100vh;
+  }
 
-/*
- * Focus styles - visible and consistent
- */
-:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
+  /* Strict global focus styling */
+  *:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 4px;
+  }
+
+  ::selection {
+    background-color: var(--color-selection);
+    color: var(--color-surface-canvas);
+  }
 }
 
 /*
@@ -132,12 +137,4 @@ body {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border-width: 0;
-}
-
-/*
- * Selection
- */
-::selection {
-  background-color: var(--color-accent-primary);
-  color: var(--color-bg-primary);
 }

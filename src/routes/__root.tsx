@@ -1,23 +1,20 @@
 import { createRootRoute, Outlet } from '@tanstack/react-router'
+import { BaseLayout } from '@/components/layout/base-layout'
+import { RouteAnnouncer } from '@/components/a11y/route-announcer'
+import { NotFound } from '@/components/layout/not-found'
+import { ErrorBoundary } from '@/components/layout/error-boundary'
+import { CommandPalette } from '@/components/ui/command-palette'
 
-/**
- * Root route — wraps all pages with the global layout.
- * Skip navigation, header, footer, and focus management
- * will be added in Phase 5 (Application Shell).
- */
 export const Route = createRootRoute({
-  component: RootLayout,
+  component: () => (
+    <BaseLayout>
+      <CommandPalette />
+      <RouteAnnouncer />
+      <Outlet />
+    </BaseLayout>
+  ),
+  notFoundComponent: NotFound,
+  errorComponent: ({ error, reset }) => (
+    <ErrorBoundary error={error as Error} reset={reset} />
+  ),
 })
-
-function RootLayout() {
-  return (
-    <>
-      <a href="#main-content" className="skip-link">
-        Ana içeriğe atla
-      </a>
-      <main id="main-content">
-        <Outlet />
-      </main>
-    </>
-  )
-}

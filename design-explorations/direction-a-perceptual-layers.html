@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Direction A: Perceptual Layers — BlindUI</title>
+<style>
+  /* ──────────────────────────────────────────────────────
+     DIRECTION A: PERCEPTUAL LAYERS
+     
+     Concept: The visual layer and semantic layer are shown 
+     as two distinct realities occupying the same space.
+     Typography is composed across a light/mixed background
+     in a way that creates visual tension between what you
+     SEE (decorated, layered) and what a screen reader 
+     HEARS (clean, sequential, meaningful).
+     
+     Color: Light ground with a dark ink layer.
+     Not "dark mode". Ink on paper with strategic voids.
+     
+     The Experience transition will feel significant because
+     the current interface is visually rich and bright —
+     withdrawing CSS from this will feel like a dramatic 
+     removal.
+  ────────────────────────────────────────────────────── */
+
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ground: #f4f0e8;         /* warm paper */
+    --ground-alt: #ede9df;     /* slightly deeper paper */
+    --ink: #1a1714;            /* deep warm black */
+    --ink-mid: #3d3731;        /* mid ink */
+    --ink-light: #7a7268;      /* muted ink */
+    --accent: #1a3a2a;         /* forest green — signal */
+    --accent-light: #e8f0eb;   /* tinted green ground */
+    --amber: #c8820a;          /* amber — attention */
+    --amber-light: #fef3d7;
+    --rule: #c4bdb2;           /* visible rule line */
+    --font-display: 'DM Serif Display', Georgia, serif;
+    --font-body: 'DM Sans', system-ui, sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  html { font-family: var(--font-body); background: var(--ground); color: var(--ink); line-height: 1.6; }
+
+  /* ─── TYPOGRAPHY SCALE ─── */
+  .display { font-family: var(--font-display); font-size: clamp(3rem, 7vw, 7rem); line-height: 0.95; letter-spacing: -0.02em; color: var(--ink); }
+  .display em { font-style: italic; color: var(--accent); }
+  .heading-xl { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.05; color: var(--ink); }
+  .heading-l { font-family: var(--font-body); font-size: 1.5rem; font-weight: 300; letter-spacing: -0.01em; color: var(--ink-mid); }
+  .label { font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-light); }
+  .body { font-size: 1rem; line-height: 1.7; color: var(--ink-mid); max-width: 60ch; }
+  .body-lg { font-size: 1.125rem; line-height: 1.7; color: var(--ink-mid); }
+
+  /* ─── LAYOUT ─── */
+  .page-wrap { max-width: 1440px; margin: 0 auto; }
+  .container { padding: 0 clamp(1.5rem, 6vw, 6rem); }
+  .grid-12 { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.5rem; }
+
+  /* ─── HEADER ─── */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--ground);
+    border-bottom: 1px solid var(--rule);
+    padding: 1rem 0;
+  }
+  .header-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 clamp(1.5rem, 6vw, 6rem);
+    max-width: 1440px; margin: 0 auto;
+  }
+  .logo {
+    font-family: var(--font-mono); font-size: 0.95rem; font-weight: 500;
+    text-decoration: none; color: var(--ink);
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .logo-mark {
+    width: 18px; height: 18px; background: var(--accent);
+    display: inline-block; flex-shrink: 0;
+  }
+  nav { display: flex; gap: 2rem; }
+  nav a { font-size: 0.875rem; color: var(--ink-mid); text-decoration: none; }
+  nav a:hover { color: var(--accent); }
+  nav a.active { color: var(--accent); font-weight: 500; }
+
+  /* ─── SECTION SYSTEM ─── */
+  section { padding: clamp(4rem, 8vw, 8rem) 0; }
+  section + section { border-top: 1px solid var(--rule); }
+
+  /* ─── RULE MARK ─── */
+  .rule-h { display: block; width: 3rem; height: 2px; background: var(--accent); margin-bottom: 2rem; }
+
+  /* ─── BUTTON ─── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.875rem 1.75rem;
+    font-family: var(--font-body); font-size: 0.9375rem; font-weight: 500;
+    text-decoration: none; border: 1.5px solid; cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: #122a1c; }
+  .btn-ghost { background: transparent; color: var(--accent); border-color: var(--accent); }
+  .btn-ghost:hover { background: var(--accent-light); }
+
+  /* ─── TAG ─── */
+  .tag {
+    display: inline-block; font-family: var(--font-mono); font-size: 0.7rem;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    padding: 0.25rem 0.6rem;
+    border: 1px solid currentColor; border-radius: 2px;
+  }
+  .tag-signal { color: var(--accent); border-color: var(--accent); }
+  .tag-amber { color: var(--amber); border-color: var(--amber); }
+
+  /* ─── PAGE: HOME HERO ─── */
+  .home-hero {
+    padding: clamp(5rem, 10vw, 10rem) 0;
+    position: relative; overflow: hidden;
+  }
+  .home-hero-bg {
+    position: absolute; inset: 0;
+    background: 
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent calc(6rem - 1px),
+        var(--rule) calc(6rem - 1px),
+        var(--rule) 6rem
+      );
+    opacity: 0.3;
+  }
+  .home-hero-content {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: end;
+    padding: 0 clamp(1.5rem, 6vw, 6rem);
+    max-width: 1440px; margin: 0 auto;
+  }
+  .hero-text-stack { display: flex; flex-direction: column; gap: 2.5rem; }
+  .display-wrap { position: relative; }
+  .display-layer {
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 6vw, 6.5rem);
+    line-height: 0.9;
+    color: var(--ink);
+    position: relative;
+  }
+  .display-layer .layer-word {
+    display: block;
+    position: relative;
+  }
+  .display-layer .layer-word.italic {
+    font-style: italic;
+    color: var(--accent);
+    padding-left: 3rem;
+  }
+  .semantic-annotation {
+    position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+    font-family: var(--font-mono); font-size: 0.65rem; color: var(--ink-light);
+    writing-mode: vertical-rl;
+    opacity: 0.5;
+  }
+  .hero-aside {
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 3rem;
+    padding-bottom: 1rem;
+  }
+  .hero-aside-intro {
+    font-size: 1.0625rem; line-height: 1.7; color: var(--ink-mid);
+    border-left: 2px solid var(--accent);
+    padding-left: 1.25rem;
+    max-width: 38ch;
+  }
+  .scroll-indicator {
+    font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-light);
+    text-transform: uppercase; letter-spacing: 0.1em;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .scroll-line { width: 3rem; height: 1px; background: var(--rule); }
+
+  /* ─── INTENT NAVIGATION ─── */
+  .intent-row {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5px;
+    background: var(--rule); border: 1.5px solid var(--rule);
+  }
+  .intent-cell {
+    background: var(--ground); padding: 2.5rem;
+    display: flex; flex-direction: column; gap: 1.25rem;
+    text-decoration: none; color: inherit;
+    transition: background 0.12s;
+    position: relative;
+  }
+  .intent-cell::after {
+    content: '→'; position: absolute; bottom: 2.5rem; right: 2.5rem;
+    font-size: 1.25rem; color: var(--rule);
+    transition: color 0.12s, transform 0.12s;
+  }
+  .intent-cell:hover { background: var(--accent-light); }
+  .intent-cell:hover::after { color: var(--accent); transform: translateX(4px); }
+  .intent-num {
+    font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-light);
+    letter-spacing: 0.1em;
+  }
+  .intent-title { font-family: var(--font-display); font-size: 1.5rem; color: var(--ink); }
+  .intent-desc { font-size: 0.875rem; color: var(--ink-light); line-height: 1.6; max-width: 36ch; }
+
+  /* ─── LEARN PAGE LAYOUT ─── */
+  .learn-index { padding: clamp(4rem, 8vw, 8rem) 0; }
+  .learn-header { margin-bottom: 4rem; }
+  .path-list { display: flex; flex-direction: column; gap: 0; }
+  .path-item {
+    display: grid; grid-template-columns: 4rem 1fr auto;
+    align-items: start; gap: 2rem;
+    padding: 2.5rem 0; border-bottom: 1px solid var(--rule);
+    text-decoration: none; color: inherit;
+    position: relative;
+  }
+  .path-item:hover .path-arrow { transform: translateX(4px); color: var(--accent); }
+  .path-num { font-family: var(--font-mono); font-size: 2.5rem; color: var(--rule); font-weight: 500; line-height: 1; }
+  .path-body { display: flex; flex-direction: column; gap: 0.5rem; }
+  .path-title { font-family: var(--font-display); font-size: 1.75rem; color: var(--ink); }
+  .path-meta { font-size: 0.8125rem; color: var(--ink-light); font-family: var(--font-mono); }
+  .path-desc { font-size: 0.9375rem; color: var(--ink-mid); line-height: 1.6; max-width: 55ch; margin-top: 0.5rem; }
+  .path-arrow { font-size: 1.5rem; color: var(--rule); margin-top: 0.25rem; transition: all 0.12s; }
+
+  /* ─── LAB PAGE ─── */
+  .lab-split { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; background: var(--rule); }
+  .lab-panel { background: var(--ground); padding: 3rem; display: flex; flex-direction: column; gap: 1.5rem; }
+  .lab-panel.inaccessible { background: #fff8f8; }
+  .lab-panel-label { display: flex; align-items: center; gap: 1rem; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .status-dot.good { background: var(--accent); }
+  .status-dot.bad { background: #c8442a; }
+  .lab-code {
+    font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.6;
+    background: var(--ground-alt); padding: 1.25rem; overflow-x: auto;
+  }
+  .code-good { color: var(--accent); }
+  .code-bad { color: #c8442a; }
+  .code-neutral { color: var(--ink-mid); }
+  .lab-annotation {
+    font-size: 0.8125rem; color: var(--ink-mid); line-height: 1.6;
+    border-left: 2px solid; padding-left: 1rem;
+  }
+  .lab-annotation.good { border-color: var(--accent); }
+  .lab-annotation.bad { border-color: #c8442a; }
+
+  /* ─── SITE CHECK PAGE ─── */
+  .sitecheck-hero { background: var(--accent); color: #fff; padding: 4rem 0; }
+  .sitecheck-hero .display { color: #fff; }
+  .sitecheck-hero em { color: var(--ground); }
+  .sitecheck-input-row { display: flex; gap: 0; margin-top: 3rem; }
+  .sitecheck-input {
+    flex: 1; padding: 1.125rem 1.5rem;
+    font-family: var(--font-mono); font-size: 1rem;
+    background: rgba(255,255,255,0.12); border: 1.5px solid rgba(255,255,255,0.3);
+    border-right: none; color: #fff; outline: none;
+  }
+  .sitecheck-input::placeholder { color: rgba(255,255,255,0.4); }
+  .sitecheck-btn {
+    padding: 1.125rem 2rem; background: #fff; color: var(--accent);
+    border: 1.5px solid #fff; font-weight: 600; font-size: 0.9375rem;
+    cursor: pointer; white-space: nowrap;
+    font-family: var(--font-body);
+  }
+  .sitecheck-result-area { padding: 4rem 0; }
+  .evidence-trail { display: flex; flex-direction: column; gap: 1.5rem; }
+  .evidence-row {
+    display: grid; grid-template-columns: 1.5rem 12rem 1fr;
+    gap: 1.5rem; align-items: start;
+    padding: 1.5rem 0; border-bottom: 1px solid var(--rule);
+  }
+  .evidence-status { margin-top: 0.2rem; }
+  .evidence-label { font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-light); }
+  .evidence-value { font-family: var(--font-body); font-size: 0.9375rem; color: var(--ink); }
+  .evidence-value small { display: block; font-size: 0.8rem; color: var(--ink-light); margin-top: 0.25rem; }
+  .check-pass { color: var(--accent); font-size: 1.1rem; }
+  .check-warn { color: var(--amber); font-size: 1.1rem; }
+  .check-fail { color: #c8442a; font-size: 1.1rem; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--rule); padding: 3rem 0;
+    background: var(--ground-alt);
+  }
+  .footer-inner {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 1.5rem;
+    padding: 0 clamp(1.5rem, 6vw, 6rem);
+    max-width: 1440px; margin: 0 auto;
+  }
+  .footer-logo { font-family: var(--font-mono); font-size: 0.875rem; color: var(--ink-light); }
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a { font-size: 0.8125rem; color: var(--ink-light); text-decoration: none; }
+  .footer-links a:hover { color: var(--ink); }
+
+  /* ─── PAGE SWITCHER (prototype nav) ─── */
+  .proto-nav {
+    position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 0.5rem;
+    background: var(--ink); padding: 0.5rem;
+    border-radius: 2px; z-index: 999;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+  }
+  .proto-nav button {
+    padding: 0.5rem 1rem; font-family: var(--font-mono); font-size: 0.75rem;
+    background: transparent; border: none; color: rgba(255,255,255,0.5);
+    cursor: pointer; border-radius: 1px;
+  }
+  .proto-nav button.active { background: rgba(255,255,255,0.12); color: #fff; }
+  .proto-nav button:hover:not(.active) { color: rgba(255,255,255,0.8); }
+
+  /* ─── PAGE PANELS ─── */
+  .page-panel { display: none; }
+  .page-panel.active { display: block; }
+
+  /* ─── MOBILE ─── */
+  @media (max-width: 768px) {
+    .home-hero-content { grid-template-columns: 1fr; gap: 2.5rem; }
+    .hero-aside { display: none; }
+    .intent-row { grid-template-columns: 1fr; }
+    .learn-learn { padding: 3rem 0; }
+    .path-item { grid-template-columns: 3rem 1fr; }
+    .path-arrow { display: none; }
+    .lab-split { grid-template-columns: 1fr; }
+    nav { display: none; }
+    .display-layer { font-size: clamp(2.5rem, 10vw, 4rem); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─────────────────────────────────────────────────────── -->
+<!-- SHARED HEADER -->
+<!-- ─────────────────────────────────────────────────────── -->
+<header>
+  <div class="header-inner">
+    <a href="#" class="logo" aria-label="BlindUI Ana Sayfa">
+      <span class="logo-mark" aria-hidden="true"></span>
+      BlindUI
+    </a>
+    <nav aria-label="Ana Gezinti">
+      <a href="#" onclick="showPage('home');return false;" class="active" id="nav-home">Deneyim</a>
+      <a href="#" onclick="showPage('learn');return false;" id="nav-learn">Öğren</a>
+      <a href="#" onclick="showPage('lab');return false;" id="nav-lab">Laboratuvar</a>
+      <a href="#" onclick="showPage('sitecheck');return false;" id="nav-sitecheck">Site Check</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ─────────────────────────────────────────────────────── -->
+<!-- PAGE: HOME -->
+<!-- ─────────────────────────────────────────────────────── -->
+<main id="page-home" class="page-panel active">
+
+  <!-- Hero -->
+  <section class="home-hero" aria-labelledby="hero-heading">
+    <div class="home-hero-bg" aria-hidden="true"></div>
+    <div class="home-hero-content">
+      <div class="hero-text-stack">
+        <span class="label">BlindUI / Erişilebilirlik Platformu</span>
+        <div class="display-wrap">
+          <div class="display-layer" id="hero-heading">
+            <span class="layer-word">Ekran</span>
+            <span class="layer-word">kapalı.</span>
+            <span class="layer-word italic">Arayüz</span>
+            <span class="layer-word italic">hâlâ açık.</span>
+          </div>
+          <span class="semantic-annotation" aria-hidden="true">&lt;h1&gt;</span>
+        </div>
+        <a href="#" class="btn btn-primary" style="width: max-content;">Deneyimi Başlat →</a>
+      </div>
+      <aside class="hero-aside">
+        <p class="hero-aside-intro">
+          İnternetin görsel katmanının ötesinde var olan yapıyı, anlamı ve etkileşimi keşfedin. 
+          BlindUI, görsel tasarım ile erişilebilirliğin aynı sinyali taşıdığını kanıtlar.
+        </p>
+        <div class="scroll-indicator" aria-hidden="true">
+          <span class="scroll-line"></span>
+          <span>Aşağı kaydırın</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Intent Navigation -->
+  <section aria-labelledby="intent-heading">
+    <div class="container page-wrap">
+      <span class="rule-h" aria-hidden="true"></span>
+      <h2 id="intent-heading" class="heading-l" style="margin-bottom: 2.5rem;">Nereye gitmek istiyorsunuz?</h2>
+      <div class="intent-row" role="list">
+        <a href="#" class="intent-cell" role="listitem">
+          <span class="intent-num">01</span>
+          <div class="intent-title">Erişilebilirliği deneyimleyin</div>
+          <div class="intent-desc">Görsel katman kaldırıldığında semantik yapının nasıl kaldığını görün.</div>
+        </a>
+        <a href="#" class="intent-cell" role="listitem">
+          <span class="intent-num">02</span>
+          <div class="intent-title">Öğrenin ve kodlayın</div>
+          <div class="intent-desc">Semantik HTML, WAI-ARIA ve erişilebilir bileşenler için teknik rehberler.</div>
+        </a>
+        <a href="#" class="intent-cell" role="listitem">
+          <span class="intent-num">03</span>
+          <div class="intent-title">Kısayolları arayın</div>
+          <div class="intent-desc">NVDA, JAWS, VoiceOver ve TalkBack için kapsamlı komut veritabanı.</div>
+        </a>
+        <a href="#" class="intent-cell" role="listitem">
+          <span class="intent-num">04</span>
+          <div class="intent-title">Site güvenliğini kontrol edin</div>
+          <div class="intent-desc">Şüpheli alan adlarını gerçek zamanlı olarak analiz edin.</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Signal & Noise -->
+  <section aria-labelledby="sn-heading">
+    <div class="container page-wrap">
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 6rem; max-width: 900px;">
+        <div>
+          <span class="rule-h" aria-hidden="true"></span>
+          <h2 id="sn-heading" class="heading-xl" style="margin-bottom:1.5rem;">Sinyal<br>ve Gürültü</h2>
+        </div>
+        <div style="display:flex; flex-direction:column; gap: 1.25rem; padding-top: 1rem;">
+          <p class="body">
+            Yapı, anlam ve etkileşim birer <strong>sinyaldir</strong>. 
+            Yanıltıcı veya erişilemeyen sunum ise <strong>gürültüdür</strong>.
+          </p>
+          <p class="body">
+            BlindUI, görsel tasarımın erişilebilirlikle çatışmadığını — aksine her 
+            ikisinin de aynı anlamlı yapıyı paylaştığını savunur.
+          </p>
+          <a href="#" class="btn btn-ghost" style="width:max-content; margin-top:0.5rem;">Metodolojimizi İnceleyin →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ─────────────────────────────────────────────────────── -->
+<!-- PAGE: LEARN INDEX -->
+<!-- ─────────────────────────────────────────────────────── -->
+<main id="page-learn" class="page-panel" hidden>
+
+  <section style="padding: 4rem 0 2rem; border-bottom: 1px solid var(--rule);">
+    <div class="container page-wrap">
+      <span class="label">Öğrenme Yolu</span>
+      <h1 class="heading-xl" style="margin-top: 0.75rem; margin-bottom: 1rem;">Erişilebilirliği Öğren</h1>
+      <p class="body-lg" style="color: var(--ink-light); max-width: 50ch;">
+        Temel kavramlardan gelişmiş WAI-ARIA desenlerine uzanan sıralı bir öğrenme yolu.
+        Her konu bir öncekinin üzerine inşa edilmiştir.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container page-wrap">
+      <nav class="path-list" aria-label="Öğrenme kategorileri">
+
+        <a href="#" class="path-item">
+          <div class="path-num">01</div>
+          <div class="path-body">
+            <div class="path-title">Temeller</div>
+            <div class="path-meta">3 rehber · Başlangıç düzeyi</div>
+            <div class="path-desc">
+              Ekran okuyucu dünyasına giriş. Erişilebilirlik ağacı, ARIA rolleri ve 
+              kullanıcı deneyiminin temel yapı taşları.
+            </div>
+          </div>
+          <div class="path-arrow" aria-hidden="true">→</div>
+        </a>
+
+        <a href="#" class="path-item">
+          <div class="path-num">02</div>
+          <div class="path-body">
+            <div class="path-title">Semantik HTML</div>
+            <div class="path-meta">4 rehber · Başlangıç – Orta düzey</div>
+            <div class="path-desc">
+              Doğru etiketlerle güçlü sinyaller. heading hiyerarşisi, landmark 
+              bölgeleri, liste yapıları ve form semantiği.
+            </div>
+          </div>
+          <div class="path-arrow" aria-hidden="true">→</div>
+        </a>
+
+        <a href="#" class="path-item">
+          <div class="path-num">03</div>
+          <div class="path-body">
+            <div class="path-title">WAI-ARIA</div>
+            <div class="path-meta">5 rehber · Orta – İleri düzey</div>
+            <div class="path-desc">
+              Gelişmiş erişilebilirlik desenleri. Dinamik içerik yönetimi, 
+              live region'lar, modal bileşenler.
+            </div>
+          </div>
+          <div class="path-arrow" aria-hidden="true">→</div>
+        </a>
+
+        <a href="#" class="path-item">
+          <div class="path-num">04</div>
+          <div class="path-body">
+            <div class="path-title">Erişilebilir Bileşenler</div>
+            <div class="path-meta">6 rehber · İleri düzey</div>
+            <div class="path-desc">
+              Modern UI element'lerinin erişilebilir implementasyonu: 
+              dropdown, tab, carousel, toast, dialog.
+            </div>
+          </div>
+          <div class="path-arrow" aria-hidden="true">→</div>
+        </a>
+
+      </nav>
+    </div>
+  </section>
+
+</main>
+
+<!-- ─────────────────────────────────────────────────────── -->
+<!-- PAGE: ACCESSIBILITY LAB -->
+<!-- ─────────────────────────────────────────────────────── -->
+<main id="page-lab" class="page-panel" hidden>
+
+  <section style="padding: 4rem 0 2rem; border-bottom: 1px solid var(--rule);">
+    <div class="container page-wrap">
+      <span class="label">Erişilebilirlik Laboratuvarı</span>
+      <h1 class="heading-xl" style="margin-top: 0.75rem; margin-bottom: 1rem;">
+        Görsel Katman / Semantik Katman
+      </h1>
+      <p class="body-lg" style="color: var(--ink-light); max-width: 52ch;">
+        Aynı içerik. İki farklı HTML yapısı. Sol panel iyi pratikleri, sağ panel 
+        kötü pratikleri gösterir — her ikisi de tarayıcıda aynı görünür.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container page-wrap">
+
+      <h2 class="heading-l" style="margin-bottom: 1.5rem;">Buton Semantiği: Button vs Div</h2>
+
+      <div class="lab-split" aria-label="Karşılaştırmalı örnek">
+
+        <div class="lab-panel" role="region" aria-labelledby="panel-good-label">
+          <div class="lab-panel-label">
+            <div class="status-dot good"></div>
+            <span class="label" id="panel-good-label">Erişilebilir Versiyon</span>
+          </div>
+
+          <!-- Live preview -->
+          <div>
+            <button style="padding: 0.75rem 1.5rem; background: var(--accent); color: #fff; border: none; cursor: pointer; font-size: 1rem;">
+              Kaydet
+            </button>
+          </div>
+
+          <!-- Code -->
+          <div class="lab-code" aria-label="Erişilebilir kod örneği">
+            <span class="code-neutral">&lt;</span><span class="code-good">button</span>
+            <span class="code-neutral">&gt;</span><br>
+            &nbsp;&nbsp;Kaydet<br>
+            <span class="code-neutral">&lt;/</span><span class="code-good">button</span><span class="code-neutral">&gt;</span>
+          </div>
+
+          <p class="lab-annotation good">
+            Tarayıcı otomatik olarak role="button", tabindex=0 ve klavye giriş desteği sağlar.
+            Ekran okuyucu "Kaydet, buton" diye okur.
+          </p>
+        </div>
+
+        <div class="lab-panel inaccessible" role="region" aria-labelledby="panel-bad-label">
+          <div class="lab-panel-label">
+            <div class="status-dot bad"></div>
+            <span class="label" id="panel-bad-label">Erişilemeyen Versiyon</span>
+          </div>
+
+          <!-- Live preview -->
+          <div>
+            <div onclick="alert('tıklandı')" style="display:inline-block; padding: 0.75rem 1.5rem; background: var(--accent); color: #fff; cursor: pointer; font-size: 1rem;">
+              Kaydet
+            </div>
+          </div>
+
+          <!-- Code -->
+          <div class="lab-code" aria-label="Erişilemeyen kod örneği">
+            <span class="code-neutral">&lt;</span><span class="code-bad">div</span>
+            <span class="code-neutral"> onclick="..."&gt;</span><br>
+            &nbsp;&nbsp;Kaydet<br>
+            <span class="code-neutral">&lt;/</span><span class="code-bad">div</span><span class="code-neutral">&gt;</span>
+          </div>
+
+          <p class="lab-annotation bad">
+            Div'in role yok, tabindex yok, klavye desteği yok. Ekran okuyucu bu elemanı 
+            görmez veya "Kaydet" metnini anlamsız bir düzey olarak duyurur.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ─────────────────────────────────────────────────────── -->
+<!-- PAGE: SITE CHECK -->
+<!-- ─────────────────────────────────────────────────────── -->
+<main id="page-sitecheck" class="page-panel" hidden>
+
+  <div class="sitecheck-hero">
+    <div class="container page-wrap">
+      <span class="label" style="color: rgba(255,255,255,0.55);">Site Check / Alan Adı Analizi</span>
+      <h1 class="heading-xl" style="margin-top: 0.75rem; color: #fff; max-width: 18ch; line-height: 1.05;">
+        Şüpheli alan adını <em style="font-style:italic; color: var(--ground);">analiz edin</em>
+      </h1>
+      <p style="margin-top: 1rem; color: rgba(255,255,255,0.7); font-size: 1rem; max-width: 44ch; line-height: 1.6;">
+        Domain kayıt bilgileri, HTTPS durumu, DNS sinyalleri ve resmi 
+        eşleşme karşılaştırması.
+      </p>
+
+      <div class="sitecheck-input-row" style="max-width: 600px; margin-top: 2.5rem;">
+        <label for="domain-input" class="sr-only">Alan adı girin</label>
+        <input 
+          type="text" 
+          id="domain-input" 
+          class="sitecheck-input" 
+          placeholder="örn: banka-guvenli-giris.com"
+          value="banka-guvenIi-giris.com"
+        >
+        <button class="sitecheck-btn">Analiz Et</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sitecheck-result-area">
+    <div class="container page-wrap" style="max-width: 900px;">
+
+      <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; padding: 1rem 1.25rem; background: #fff5f4; border-left: 3px solid #c8442a;">
+        <span style="font-size: 1.25rem;">⚠</span>
+        <div>
+          <div style="font-weight: 600; color: #c8442a; font-size: 0.9375rem;">Yüksek Risk Tespit Edildi</div>
+          <div style="font-size: 0.8125rem; color: var(--ink-light);">4 olumsuz sinyal, 1 belirsiz sinyal</div>
+        </div>
+      </div>
+
+      <div class="evidence-trail" aria-label="Analiz sonuçları">
+
+        <div class="evidence-row">
+          <div class="evidence-status"><span class="check-fail" aria-label="Başarısız">✕</span></div>
+          <div class="evidence-label">Domain Eşleşmesi</div>
+          <div class="evidence-value">
+            <strong>banka-guvenIi-giris.com</strong>
+            <small>Resmi: garanti.com.tr — büyük harf "I" yerine küçük "l" kullanılmış (homoglyph saldırısı)</small>
+          </div>
+        </div>
+
+        <div class="evidence-row">
+          <div class="evidence-status"><span class="check-fail" aria-label="Başarısız">✕</span></div>
+          <div class="evidence-label">Kayıt Tarihi</div>
+          <div class="evidence-value">
+            <strong>3 gün önce</strong>
+            <small>2026-08-04 · NameCheap · Registrar: Anonim</small>
+          </div>
+        </div>
+
+        <div class="evidence-row">
+          <div class="evidence-status"><span class="check-fail" aria-label="Başarısız">✕</span></div>
+          <div class="evidence-label">TLD Analizi</div>
+          <div class="evidence-value">
+            <strong>.com — sahte bankacılık için yüksek risk</strong>
+            <small>Meşru Türk bankası .com.tr kullanır, yabancı TLD kullanmaz</small>
+          </div>
+        </div>
+
+        <div class="evidence-row">
+          <div class="evidence-status"><span class="check-warn" aria-label="Uyarı">~</span></div>
+          <div class="evidence-label">HTTPS / SSL</div>
+          <div class="evidence-value">
+            <strong>Let's Encrypt sertifikası mevcut</strong>
+            <small>HTTPS dolandırıcılığı önlemez. Sahte sitelerin %83'ü HTTPS kullanıyor (2024)</small>
+          </div>
+        </div>
+
+        <div class="evidence-row">
+          <div class="evidence-status"><span class="check-fail" aria-label="Başarısız">✕</span></div>
+          <div class="evidence-label">DNS / Hosting</div>
+          <div class="evidence-value">
+            <strong>Cloudflare proxy arkasında — kaynak IP gizli</strong>
+            <small>Meşru bankalar kurumsal hosting altyapısı kullanır</small>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-inner">
+    <span class="footer-logo">© 2026 BlindUI — Açık Kaynak</span>
+    <div class="footer-links">
+      <a href="#">Hakkında</a>
+      <a href="#">GitHub</a>
+      <a href="#">Gizlilik</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ─── PROTOTYPE NAV ─── -->
+<nav class="proto-nav" aria-label="Prototip sayfa gezintisi">
+  <button class="active" onclick="showPage('home')">Home</button>
+  <button onclick="showPage('learn')">Learn</button>
+  <button onclick="showPage('lab')">Lab</button>
+  <button onclick="showPage('sitecheck')">SiteCheck</button>
+</nav>
+
+<script>
+function showPage(name) {
+  document.querySelectorAll('.page-panel').forEach(p => {
+    p.classList.remove('active');
+    p.hidden = true;
+  });
+  const target = document.getElementById('page-' + name);
+  if (target) { target.classList.add('active'); target.hidden = false; }
+
+  document.querySelectorAll('.proto-nav button').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+
+  const navLinks = { home: 'nav-home', learn: 'nav-learn', lab: 'nav-lab', sitecheck: 'nav-sitecheck' };
+  document.querySelectorAll('nav[aria-label="Ana Gezinti"] a').forEach(a => a.classList.remove('active'));
+  const activeNav = document.getElementById(navLinks[name]);
+  if (activeNav) activeNav.classList.add('active');
+}
+
+// sr-only for screen readers
+const style = document.createElement('style');
+style.textContent = '.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border-width:0; }';
+document.head.appendChild(style);
+</script>
+</body>
+</html>

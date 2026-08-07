@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Direction B: Signal Architecture — BlindUI</title>
+<style>
+  /* ──────────────────────────────────────────────────────
+     DIRECTION B: SIGNAL ARCHITECTURE
+     
+     Concept: Information is structured like a serious research 
+     instrument — a dense, precise editorial system that makes 
+     the relationships between data, structure, and meaning 
+     immediately legible. Every visual decision is justified 
+     by the information it carries.
+
+     Color: Near-black with one high-signal accent (electric 
+     green) used exclusively to mark what is "alive" — verified, 
+     active, accessible. Warm amber for warnings. Cold red for 
+     failures. Everything else is carefully graduated greys.
+     
+     Typography: Condensed technical labels contrast with 
+     generous editorial reading text. The system has visible 
+     information density — not empty space, not decoration.
+     
+     Layout: Editorial columns with precision grid, not 
+     responsive flexbox. Content relationships are shown 
+     spatially — structure IS design.
+  ────────────────────────────────────────────────────── */
+
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,400&family=IBM+Plex+Serif:ital,wght@0,300;0,400;1,400&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-0: #0c0c0c;           /* deepest */
+    --bg-1: #111111;           /* primary surface */
+    --bg-2: #181818;           /* elevated surface */
+    --bg-3: #222222;           /* card surface */
+    --rule: #282828;           /* structural rule */
+    --rule-bright: #3a3a3a;    /* highlighted rule */
+    --text-0: #e8e4dc;         /* primary text */
+    --text-1: #a0998e;         /* secondary */
+    --text-2: #625c54;         /* muted */
+    --signal: #00d084;         /* signal green — alive/accessible */
+    --signal-dim: #007348;     /* dim signal */
+    --signal-bg: rgba(0,208,132,0.06); /* signal tint */
+    --amber: #d4920a;          /* warning amber */
+    --amber-bg: rgba(212,146,10,0.07);
+    --danger: #d44a3a;         /* danger */
+    --danger-bg: rgba(212,74,58,0.07);
+    --font-mono: 'IBM Plex Mono', monospace;
+    --font-serif: 'IBM Plex Serif', Georgia, serif;
+    --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background: var(--bg-1);
+    color: var(--text-0);
+    line-height: 1.6;
+    font-size: 15px;
+  }
+
+  /* ─── TYPOGRAPHY ─── */
+  .display {
+    font-family: var(--font-serif);
+    font-size: clamp(2.75rem, 5.5vw, 6rem);
+    font-weight: 300;
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    color: var(--text-0);
+  }
+  .display em { font-style: italic; color: var(--signal); }
+  .heading-xl {
+    font-family: var(--font-serif);
+    font-size: clamp(1.75rem, 3vw, 2.75rem);
+    font-weight: 300;
+    color: var(--text-0);
+    line-height: 1.1;
+  }
+  .heading-l {
+    font-family: var(--font-sans);
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--text-0);
+  }
+  .body { font-size: 0.9375rem; line-height: 1.75; color: var(--text-1); max-width: 58ch; }
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-2);
+  }
+  .mono { font-family: var(--font-mono); }
+
+  /* ─── LAYOUT ─── */
+  .page-wrap { max-width: 1440px; margin: 0 auto; }
+  .container { padding: 0 clamp(1.5rem, 5vw, 5rem); }
+
+  /* ─── HEADER ─── */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--bg-0);
+    border-bottom: 1px solid var(--rule);
+    padding: 0;
+  }
+  .header-inner {
+    display: flex; align-items: stretch;
+    max-width: 1440px; margin: 0 auto;
+    height: 3.25rem;
+  }
+  .logo-cell {
+    display: flex; align-items: center; gap: 0.6rem;
+    padding: 0 1.5rem;
+    border-right: 1px solid var(--rule);
+    text-decoration: none;
+    font-family: var(--font-mono); font-size: 0.8125rem;
+    color: var(--text-0); font-weight: 500;
+  }
+  .logo-mark {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 20px; height: 20px;
+    background: var(--signal);
+    color: var(--bg-0);
+    font-size: 0.55rem; font-weight: 600;
+  }
+  .header-nav { display: flex; align-items: stretch; flex: 1; }
+  .header-nav a {
+    display: flex; align-items: center;
+    padding: 0 1.25rem;
+    font-family: var(--font-mono); font-size: 0.7rem;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--text-2); text-decoration: none;
+    border-right: 1px solid var(--rule);
+    transition: color 0.1s, background 0.1s;
+  }
+  .header-nav a:hover { color: var(--text-0); background: var(--bg-2); }
+  .header-nav a.active { color: var(--signal); background: var(--signal-bg); }
+  .header-right {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 0 1.5rem; margin-left: auto;
+  }
+  .status-badge {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-family: var(--font-mono); font-size: 0.65rem;
+    color: var(--signal);
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .status-dot-live {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--signal);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  /* ─── STRUCTURAL RULES ─── */
+  .h-rule { height: 1px; background: var(--rule); }
+  .h-rule-bright { height: 1px; background: var(--rule-bright); }
+  .v-rule { width: 1px; background: var(--rule); flex-shrink: 0; }
+
+  /* ─── SECTION ─── */
+  section { padding: clamp(3.5rem, 6vw, 6rem) 0; border-top: 1px solid var(--rule); }
+  section:first-child { border-top: none; }
+
+  /* ─── BUTTON ─── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.625rem;
+    padding: 0.75rem 1.5rem;
+    font-family: var(--font-mono); font-size: 0.8125rem;
+    font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em;
+    text-decoration: none; border: 1px solid; cursor: pointer;
+    transition: all 0.12s;
+  }
+  .btn-signal { color: var(--signal); border-color: var(--signal); background: transparent; }
+  .btn-signal:hover { background: var(--signal-bg); }
+  .btn-ghost { color: var(--text-1); border-color: var(--rule-bright); background: transparent; }
+  .btn-ghost:hover { color: var(--text-0); border-color: var(--text-1); }
+
+  /* ─── HOME: HERO ─── */
+  .home-hero {
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 20rem;
+    min-height: calc(100vh - 3.25rem);
+  }
+  .hero-main {
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: clamp(3rem, 6vw, 6rem) clamp(1.5rem, 5vw, 5rem);
+    border-right: 1px solid var(--rule);
+    gap: 3rem;
+  }
+  .hero-overline {
+    font-family: var(--font-mono); font-size: 0.6875rem;
+    text-transform: uppercase; letter-spacing: 0.14em; color: var(--text-2);
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .hero-overline::before { content: ''; display: block; width: 2rem; height: 1px; background: var(--rule-bright); }
+  .hero-headline {
+    font-family: var(--font-serif);
+    font-size: clamp(3.5rem, 7vw, 7.5rem);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.025em;
+    color: var(--text-0);
+  }
+  .hero-headline .kp { color: var(--signal); }
+  .hero-actions { display: flex; align-items: center; gap: 1.25rem; }
+  .hero-aside {
+    display: flex; flex-direction: column;
+    padding: 0;
+    background: var(--bg-0);
+  }
+  .aside-top {
+    flex: 1; padding: 2.5rem;
+    display: flex; flex-direction: column; gap: 2rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .aside-stat {
+    display: flex; flex-direction: column; gap: 0.375rem;
+    padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule);
+  }
+  .aside-stat:last-child { border-bottom: none; padding-bottom: 0; }
+  .aside-stat .stat-value { font-family: var(--font-serif); font-size: 2.5rem; font-weight: 300; color: var(--text-0); line-height: 1; }
+  .aside-stat .stat-label { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.1em; }
+  .aside-bottom { padding: 2rem 2.5rem; }
+  .aside-note { font-size: 0.8125rem; color: var(--text-2); line-height: 1.65; }
+
+  /* ─── HOME: INTENT GRID ─── */
+  .intent-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--rule);
+  }
+  .intent-card {
+    padding: 2.5rem 2rem;
+    border-right: 1px solid var(--rule);
+    display: flex; flex-direction: column; gap: 1.25rem;
+    text-decoration: none; color: inherit;
+    transition: background 0.12s;
+    position: relative;
+  }
+  .intent-card:last-child { border-right: none; }
+  .intent-card:hover { background: var(--bg-2); }
+  .intent-card-num { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-2); }
+  .intent-card-title { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 300; color: var(--text-0); line-height: 1.2; }
+  .intent-card-desc { font-size: 0.8125rem; color: var(--text-2); line-height: 1.6; flex: 1; }
+  .intent-card-arrow { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--text-2); }
+  .intent-card:hover .intent-card-arrow { color: var(--signal); }
+
+  /* ─── LEARN: INDEX ─── */
+  .learn-layout {
+    display: grid; grid-template-columns: 14rem 1fr;
+    min-height: calc(100vh - 3.25rem);
+  }
+  .learn-sidebar {
+    border-right: 1px solid var(--rule);
+    padding: 2.5rem 0;
+    background: var(--bg-0);
+  }
+  .sidebar-section { padding: 0 1.5rem; margin-bottom: 2rem; }
+  .sidebar-title { font-family: var(--font-mono); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-2); margin-bottom: 1rem; }
+  .sidebar-link {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.5rem 0.75rem; font-size: 0.8125rem; color: var(--text-1);
+    text-decoration: none; border-radius: 1px;
+    margin: 0 -0.75rem;
+  }
+  .sidebar-link:hover { background: var(--bg-2); color: var(--text-0); }
+  .sidebar-link.active { color: var(--signal); background: var(--signal-bg); }
+  .sidebar-count { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-2); }
+  .learn-main { overflow-y: auto; }
+  .learn-main-header {
+    padding: 3rem clamp(2rem, 4vw, 4rem);
+    border-bottom: 1px solid var(--rule);
+  }
+  .article-list { display: flex; flex-direction: column; }
+  .article-row {
+    display: grid; grid-template-columns: 3.5rem 1fr 8rem;
+    gap: 1.5rem; align-items: start;
+    padding: 2rem clamp(2rem, 4vw, 4rem);
+    border-bottom: 1px solid var(--rule);
+    text-decoration: none; color: inherit;
+    transition: background 0.1s;
+  }
+  .article-row:hover { background: var(--bg-2); }
+  .article-index { font-family: var(--font-mono); font-size: 1.5rem; color: var(--rule-bright); font-weight: 400; line-height: 1; }
+  .article-body { display: flex; flex-direction: column; gap: 0.4rem; }
+  .article-title { font-family: var(--font-serif); font-size: 1.125rem; font-weight: 300; color: var(--text-0); line-height: 1.3; }
+  .article-desc { font-size: 0.8125rem; color: var(--text-2); line-height: 1.5; }
+  .article-meta { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-2); text-align: right; }
+  .level-badge {
+    display: inline-block; padding: 0.2rem 0.5rem;
+    font-family: var(--font-mono); font-size: 0.6rem;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    border: 1px solid var(--rule-bright); color: var(--text-2); border-radius: 1px;
+  }
+
+  /* ─── LAB ─── */
+  .lab-layout { padding: 0; }
+  .lab-header { padding: 3rem clamp(1.5rem, 5vw, 5rem); border-bottom: 1px solid var(--rule); background: var(--bg-0); }
+  .lab-scenarios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--rule); }
+  .lab-card {
+    background: var(--bg-1); padding: 2.5rem 2rem;
+    display: flex; flex-direction: column; gap: 1.25rem;
+    text-decoration: none; color: inherit;
+    transition: background 0.1s;
+    cursor: pointer;
+  }
+  .lab-card:hover { background: var(--bg-2); }
+  .lab-card-label { display: flex; align-items: center; gap: 0.75rem; }
+  .lab-badge {
+    font-family: var(--font-mono); font-size: 0.65rem;
+    padding: 0.2rem 0.5rem; text-transform: uppercase; letter-spacing: 0.08em;
+    border: 1px solid; border-radius: 1px;
+  }
+  .lab-badge-compare { color: var(--amber); border-color: var(--amber); }
+  .lab-card-title { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 300; color: var(--text-0); line-height: 1.2; }
+  .lab-card-desc { font-size: 0.8125rem; color: var(--text-2); line-height: 1.6; }
+  .lab-card-action { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-2); margin-top: auto; }
+  .lab-card:hover .lab-card-action { color: var(--signal); }
+
+  /* ─── SITE CHECK ─── */
+  .sitecheck-layout { min-height: calc(100vh - 3.25rem); }
+  .sitecheck-form-area {
+    background: var(--bg-0); padding: 4rem clamp(1.5rem, 5vw, 5rem);
+    border-bottom: 1px solid var(--rule);
+  }
+  .sc-form { display: grid; grid-template-columns: 1fr auto auto; gap: 0; max-width: 800px; margin-top: 2rem; }
+  .sc-input {
+    padding: 1rem 1.25rem;
+    font-family: var(--font-mono); font-size: 0.9375rem;
+    background: var(--bg-2); border: 1px solid var(--rule-bright);
+    border-right: none; color: var(--text-0); outline: none;
+  }
+  .sc-input:focus { border-color: var(--signal); }
+  .sc-input::placeholder { color: var(--text-2); }
+  .sc-btn {
+    padding: 1rem 1.5rem;
+    background: var(--signal); color: var(--bg-0);
+    border: 1px solid var(--signal);
+    font-family: var(--font-mono); font-size: 0.75rem;
+    font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+    cursor: pointer;
+  }
+  .sc-btn:hover { background: #00b872; }
+  .sitecheck-results { display: grid; grid-template-columns: 22rem 1fr; }
+  .sc-summary {
+    border-right: 1px solid var(--rule);
+    padding: 2.5rem;
+    background: var(--bg-0);
+  }
+  .risk-level {
+    font-family: var(--font-mono); font-size: 0.65rem;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    margin-bottom: 0.5rem; color: var(--text-2);
+  }
+  .risk-value {
+    font-family: var(--font-serif); font-size: 3rem; font-weight: 300;
+    line-height: 1; margin-bottom: 0.25rem; color: var(--danger);
+  }
+  .risk-label { font-size: 0.8125rem; color: var(--text-2); margin-bottom: 2rem; }
+  .signal-bars { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 2rem; }
+  .signal-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; align-items: center; }
+  .signal-bar-label { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.08em; }
+  .signal-bar-track { height: 3px; background: var(--rule); border-radius: 1px; overflow: hidden; }
+  .signal-bar-fill { height: 100%; border-radius: 1px; }
+  .sc-evidence { padding: 2.5rem; overflow-y: auto; }
+  .evidence-item {
+    padding: 1.5rem 0; border-bottom: 1px solid var(--rule);
+    display: grid; grid-template-columns: 14rem 1fr auto;
+    gap: 2rem; align-items: start;
+  }
+  .evidence-key { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.08em; padding-top: 0.2rem; }
+  .evidence-val { font-size: 0.875rem; color: var(--text-0); line-height: 1.6; }
+  .evidence-val small { display: block; font-size: 0.75rem; color: var(--text-2); margin-top: 0.25rem; }
+  .ev-icon { font-size: 0.875rem; padding-top: 0.15rem; }
+  .ev-pass { color: var(--signal); }
+  .ev-warn { color: var(--amber); }
+  .ev-fail { color: var(--danger); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--rule);
+    background: var(--bg-0);
+    padding: 1.5rem 0;
+  }
+  .footer-inner {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 clamp(1.5rem, 5vw, 5rem);
+    max-width: 1440px; margin: 0 auto;
+    font-family: var(--font-mono); font-size: 0.65rem;
+    color: var(--text-2); text-transform: uppercase; letter-spacing: 0.1em;
+  }
+
+  /* ─── PROTO NAV ─── */
+  .proto-nav {
+    position: fixed; bottom: 1.5rem; right: 1.5rem;
+    display: flex; flex-direction: column; gap: 2px;
+    background: var(--bg-0); border: 1px solid var(--rule-bright);
+    padding: 0.375rem; z-index: 999;
+  }
+  .proto-nav button {
+    padding: 0.5rem 0.875rem; font-family: var(--font-mono); font-size: 0.65rem;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    background: transparent; border: none; color: var(--text-2);
+    cursor: pointer; text-align: left;
+  }
+  .proto-nav button.active { background: var(--signal-bg); color: var(--signal); }
+  .proto-nav button:hover:not(.active) { color: var(--text-0); }
+
+  /* ─── PAGE PANELS ─── */
+  .page-panel { display: none; }
+  .page-panel.active { display: block; }
+
+  /* ─── MOBILE ─── */
+  @media (max-width: 768px) {
+    .home-hero { grid-template-columns: 1fr; }
+    .hero-aside { display: none; }
+    .intent-grid { grid-template-columns: 1fr 1fr; }
+    .learn-layout { grid-template-columns: 1fr; }
+    .learn-sidebar { display: none; }
+    .lab-scenarios { grid-template-columns: 1fr; }
+    .sitecheck-results { grid-template-columns: 1fr; }
+    .sc-summary { border-right: none; border-bottom: 1px solid var(--rule); }
+    .evidence-item { grid-template-columns: 1fr auto; }
+    .evidence-key { display: none; }
+    .sc-form { grid-template-columns: 1fr auto; }
+    .header-nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─────────────────────────────────────────────────────── -->
+<!-- HEADER -->
+<!-- ─────────────────────────────────────────────────────── -->
+<header>
+  <div class="header-inner">
+    <a href="#" class="logo-cell" aria-label="BlindUI Ana Sayfa">
+      <span class="logo-mark" aria-hidden="true">B</span>
+      BlindUI
+    </a>
+    <div class="header-nav" role="navigation" aria-label="Ana Gezinti">
+      <a href="#" onclick="showPage('home');return false;" class="active" id="nav-home">Experience</a>
+      <a href="#" onclick="showPage('learn');return false;" id="nav-learn">Learn</a>
+      <a href="#" onclick="showPage('lab');return false;" id="nav-lab">A11y Lab</a>
+      <a href="#" onclick="showPage('sitecheck');return false;" id="nav-sitecheck">Site Check</a>
+    </div>
+    <div class="header-right">
+      <div class="status-badge">
+        <div class="status-dot-live" aria-hidden="true"></div>
+        Open Source
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ─────────────────────────────────────────────────────── -->
+<!-- PAGE: HOME -->
+<!-- ─────────────────────────────────────────────────────── -->
+<div id="page-home" class="page-panel active">
+
+  <!-- Hero: Full-height architectural composition -->
+  <div class="home-hero" aria-labelledby="hero-h1">
+    <div class="hero-main">
+      <div class="hero-overline" aria-hidden="true">
+        BlindUI / Erişilebilirlik Platformu / v1.0
+      </div>
+      <h1 class="hero-headline" id="hero-h1">
+        Ekran<br>
+        kapalı.<br>
+        <span class="kp">Arayüz</span><br>
+        <span class="kp">hâlâ açık.</span>
+      </h1>
+      <p class="body">
+        İnternetin görsel katmanının ötesinde var olan yapıyı, anlamı ve etkileşimi 
+        keşfedin. Semantik HTML doğru yazıldığında, CSS'e ihtiyaç duymaz.
+      </p>
+      <div class="hero-actions">
+        <a href="#" class="btn btn-signal">Deneyimi Başlat →</a>
+        <a href="#" class="btn btn-ghost">Metodoloji</a>
+      </div>
+    </div>
+
+    <aside class="hero-aside">
+      <div class="aside-top">
+        <div class="aside-stat">
+          <div class="stat-value">4</div>
+          <div class="stat-label">Platform Modülü</div>
+        </div>
+        <div class="aside-stat">
+          <div class="stat-value">18</div>
+          <div class="stat-label">Öğrenme Rehberi</div>
+        </div>
+        <div class="aside-stat">
+          <div class="stat-value">3</div>
+          <div class="stat-label">Pratik Egzersiz</div>
+        </div>
+      </div>
+      <div class="aside-bottom">
+        <p class="aside-note">
+          BlindUI körllük simülasyonu değildir. Bu platform, semantik yapının 
+          görsel bağımsız var olmaya devam ettiğini kanıtlar.
+        </p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Intent Grid -->
+  <div class="intent-grid" role="list" aria-label="Platform bölümleri">
+    <a href="#" class="intent-card" role="listitem">
+      <div class="intent-card-num">01 / Experience</div>
+      <div class="intent-card-title">Görsel Katmanı Dene</div>
+      <div class="intent-card-desc">CSS devre dışı bırakıldığında semantik yapının nasıl kaldığını gözlemleyin.</div>
+      <div class="intent-card-arrow">→</div>
+    </a>
+    <a href="#" class="intent-card" role="listitem">
+      <div class="intent-card-num">02 / Learn</div>
+      <div class="intent-card-title">Sıralı Öğrenme Yolu</div>
+      <div class="intent-card-desc">Temelden ileri seviyeye teknik rehberler ve kavramsal açıklamalar.</div>
+      <div class="intent-card-arrow">→</div>
+    </a>
+    <a href="#" class="intent-card" role="listitem">
+      <div class="intent-card-num">03 / Tools</div>
+      <div class="intent-card-title">Kısayol Veritabanı</div>
+      <div class="intent-card-desc">NVDA, JAWS, VoiceOver ve TalkBack için doğrulanmış komutlar.</div>
+      <div class="intent-card-arrow">→</div>
+    </a>
+    <a href="#" class="intent-card" role="listitem">
+      <div class="intent-card-num">04 / Site Check</div>
+      <div class="intent-card-title">Alan Adı Analizi</div>
+      <div class="intent-card-desc">Şüpheli domainleri kayıt verileri, DNS ve phishing sinyalleriyle analiz edin.</div>
+      <div class="intent-card-arrow">→</div>
+    </a>
+  </div>
+
+</div>
+
+<!-- ─────────────────────────────────────────────────────── -->
+<!-- PAGE: LEARN -->
+<!-- ─────────────────────────────────────────────────────── -->
+<div id="page-learn" class="page-panel" hidden>
+  <div class="learn-layout" style="min-height: calc(100vh - 3.25rem);">
+
+    <aside class="learn-sidebar" aria-label="Öğrenme kategorileri">
+      <div class="sidebar-section">
+        <div class="sidebar-title">Kategoriler</div>
+        <a href="#" class="sidebar-link active">
+          Temeller <span class="sidebar-count">3</span>
+        </a>
+        <a href="#" class="sidebar-link">
+          Semantik HTML <span class="sidebar-count">4</span>
+        </a>
+        <a href="#" class="sidebar-link">
+          WAI-ARIA <span class="sidebar-count">5</span>
+        </a>
+        <a href="#" class="sidebar-link">
+          Bileşenler <span class="sidebar-count">6</span>
+        </a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title">Pratik</div>
+        <a href="#" class="sidebar-link">
+          Başlık Navigasyonu
+        </a>
+        <a href="#" class="sidebar-link">
+          Form Etiketleri
+        </a>
+        <a href="#" class="sidebar-link">
+          Alternatif Metin
+        </a>
+      </div>
+    </aside>
+
+    <main>
+      <div class="learn-main-header">
+        <div class="label" style="margin-bottom: 0.5rem;">Temeller · 3 rehber</div>
+        <h1 class="heading-xl">Erişilebilirliğin Temelleri</h1>
+        <p class="body" style="margin-top: 0.75rem;">
+          Ekran okuyucu dünyasına giriş. Erişilebilirlik ağacı, ARIA rolleri ve 
+          kullanıcı deneyiminin yapı taşları.
+        </p>
+      </div>
+
+      <div class="article-list" role="list">
+
+        <a href="#" class="article-row" role="listitem">
+          <div class="article-index">01</div>
+          <div class="article-body">
+            <div class="article-title">Ekran Okuyucu Nedir?</div>
+            <div class="article-desc">
+              Ekran okuyucuların ne olduğunu ve görme engelli kullanıcıların dijital dünyayla nasıl etkileşim kurduğunu anlayın.
+            </div>
+            <div style="margin-top: 0.5rem;">
+              <span class="level-badge">Başlangıç</span>
+            </div>
+          </div>
+          <div class="article-meta">
+            <div>1 Ağustos 2026</div>
+            <div style="margin-top: 0.375rem; color: var(--text-2);">5 dk okuma</div>
+          </div>
+        </a>
+
+        <a href="#" class="article-row" role="listitem">
+          <div class="article-index">02</div>
+          <div class="article-body">
+            <div class="article-title">Platforma Göre Ekran Okuyucu Seçimi</div>
+            <div class="article-desc">
+              Hangi işletim sisteminde hangi ekran okuyucunun standart veya yaygın olarak kullanıldığını öğrenin.
+            </div>
+            <div style="margin-top: 0.5rem;">
+              <span class="level-badge">Başlangıç</span>
+            </div>
+          </div>
+          <div class="article-meta">
+            <div>2 Ağustos 2026</div>
+            <div style="margin-top: 0.375rem; color: var(--text-2);">7 dk okuma</div>
+          </div>
+        </a>
+
+        <a href="#" class="article-row" role="listitem">
+          <div class="article-index">03</div>
+          <div class="article-body">
+            <div class="article-title">Temel Gezinme Kavramları</div>
+            <div class="article-desc">
+              Ekran okuyucu kullanıcılarının sayfada nasıl hareket ettiğini anlayın: TAB, ok tuşları, rotor.
+            </div>
+            <div style="margin-top: 0.5rem;">
+              <span class="level-badge">Başlangıç</span>
+            </div>
+          </div>
+          <div class="article-meta">
+            <div>3 Ağustos 2026</div>
+            <div style="margin-top: 0.375rem; color: var(--text-2);">8 dk okuma</div>
+          </div>
+        </a>
+
+      </div>
+    </main>
+
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────────────────── -->
+<!-- PAGE: ACCESSIBILITY LAB -->
+<!-- ─────────────────────────────────────────────────────── -->
+<div id="page-lab" class="page-panel" hidden>
+
+  <div class="lab-header">
+    <div class="label" style="margin-bottom: 0.5rem;">Erişilebilirlik Laboratuvarı</div>
+    <h1 class="heading-xl">Yapı vs. Görünüm</h1>
+    <p class="body" style="margin-top: 0.75rem;">
+      Her senaryo aynı görünen iki versiyonu karşılaştırır. Soldaki erişilebilir,
+      sağdaki değil. İkisi de ekranda aynı görünür — ama erişilebilirlik ağacında değil.
+    </p>
+  </div>
+
+  <div class="lab-scenarios" role="list" aria-label="Lab senaryoları">
+
+    <div class="lab-card" role="listitem" tabindex="0">
+      <div class="lab-card-label">
+        <span class="lab-badge lab-badge-compare">Karşılaştır</span>
+      </div>
+      <div class="lab-card-title">Button vs. Clickable Div</div>
+      <div class="lab-card-desc">
+        onClick olayını div veya span yerine button etiketine eklemelisiniz. Neden?
+      </div>
+      <div class="lab-card-action">Karşılaştırmayı İncele →</div>
+    </div>
+
+    <div class="lab-card" role="listitem" tabindex="0">
+      <div class="lab-card-label">
+        <span class="lab-badge lab-badge-compare">Karşılaştır</span>
+      </div>
+      <div class="lab-card-title">Anlamlı vs. Belirsiz Bağlantılar</div>
+      <div class="lab-card-desc">
+        "Buraya tıklayın" vs. "Devamını oku" bağlantılarının yarattığı kafa karışıklığı.
+      </div>
+      <div class="lab-card-action">Karşılaştırmayı İncele →</div>
+    </div>
+
+    <div class="lab-card" role="listitem" tabindex="0">
+      <div class="lab-card-label">
+        <span class="lab-badge lab-badge-compare">Karşılaştır</span>
+      </div>
+      <div class="lab-card-title">Başlık Hiyerarşisi</div>
+      <div class="lab-card-desc">
+        Sadece görsel boyut için h1, h2, h3 etiketlerini kullanmanın sakıncaları.
+      </div>
+      <div class="lab-card-action">Karşılaştırmayı İncele →</div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ─────────────────────────────────────────────────────── -->
+<!-- PAGE: SITE CHECK -->
+<!-- ─────────────────────────────────────────────────────── -->
+<div id="page-sitecheck" class="page-panel" hidden>
+
+  <div class="sitecheck-form-area">
+    <div class="label" style="margin-bottom: 0.75rem;">Site Check / Alan Adı Analizi</div>
+    <h1 class="heading-xl" style="max-width: 22ch;">
+      Şüpheli bir alan adını analiz edin
+    </h1>
+    <p class="body" style="margin-top: 0.75rem;">
+      Domain kayıt verisi, DNS sinyalleri, HTTPS durumu ve resmi eşleşme kontrolü.
+      Phishing veya kimlik hırsızlığını kanıtlamaz — risk sinyallerini gösterir.
+    </p>
+
+    <div role="search">
+      <div class="sc-form" style="margin-top: 2rem;">
+        <label for="sc-domain" class="sr-only">Alan adı girin</label>
+        <input 
+          type="text" 
+          id="sc-domain" 
+          class="sc-input" 
+          placeholder="örn: banka-guvenli-giris.com"
+          value="banka-guvenIi-giris.com"
+        >
+        <button class="sc-btn" style="font-size:0.7rem; letter-spacing: 0.1em;">ANALIZ ET</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sitecheck-results">
+
+    <aside class="sc-summary" aria-label="Risk özeti">
+      <div class="risk-level">Risk Puanı</div>
+      <div class="risk-value">89</div>
+      <div class="risk-label">Yüksek risk · 4 olumsuz sinyal</div>
+
+      <div style="border-top: 1px solid var(--rule); padding-top: 1.5rem; margin-top: 1.5rem;">
+        <div class="label" style="margin-bottom: 1rem;">Sinyal Dağılımı</div>
+        <div class="signal-bars">
+          <div class="signal-bar">
+            <div class="signal-bar-label">Domain</div>
+            <div style="flex:1;">
+              <div class="signal-bar-track"><div class="signal-bar-fill" style="width:95%; background: var(--danger);"></div></div>
+            </div>
+          </div>
+          <div class="signal-bar">
+            <div class="signal-bar-label">Yaş</div>
+            <div style="flex:1;">
+              <div class="signal-bar-track"><div class="signal-bar-fill" style="width:90%; background: var(--danger);"></div></div>
+            </div>
+          </div>
+          <div class="signal-bar">
+            <div class="signal-bar-label">TLD</div>
+            <div style="flex:1;">
+              <div class="signal-bar-track"><div class="signal-bar-fill" style="width:80%; background: var(--danger);"></div></div>
+            </div>
+          </div>
+          <div class="signal-bar">
+            <div class="signal-bar-label">SSL</div>
+            <div style="flex:1;">
+              <div class="signal-bar-track"><div class="signal-bar-fill" style="width:50%; background: var(--amber);"></div></div>
+            </div>
+          </div>
+          <div class="signal-bar">
+            <div class="signal-bar-label">DNS</div>
+            <div style="flex:1;">
+              <div class="signal-bar-track"><div class="signal-bar-fill" style="width:70%; background: var(--danger);"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="sc-evidence" aria-label="Detaylı analiz">
+      <h2 class="label" style="margin-bottom: 1.5rem;">Kanıt Kaydı</h2>
+
+      <div class="evidence-item">
+        <div class="evidence-key">Domain Eşleşmesi</div>
+        <div class="evidence-val">
+          <strong>banka-guvenIi-giris.com</strong>
+          <small>Büyük harf "I" yerine küçük "l" kullanılmış (homoglyph). Resmi: garanti.com.tr</small>
+        </div>
+        <div class="ev-icon ev-fail" aria-label="Başarısız">✕</div>
+      </div>
+
+      <div class="evidence-item">
+        <div class="evidence-key">Kayıt Tarihi</div>
+        <div class="evidence-val">
+          <strong>3 gün önce</strong>
+          <small>2026-08-04 · NameCheap · Registrar kaydı anonim</small>
+        </div>
+        <div class="ev-icon ev-fail" aria-label="Başarısız">✕</div>
+      </div>
+
+      <div class="evidence-item">
+        <div class="evidence-key">TLD Analizi</div>
+        <div class="evidence-val">
+          <strong>.com — bankacılık için yüksek risk</strong>
+          <small>Meşru Türk bankası .com.tr kullanır. Yabancı TLD phishing göstergesi.</small>
+        </div>
+        <div class="ev-icon ev-fail" aria-label="Başarısız">✕</div>
+      </div>
+
+      <div class="evidence-item">
+        <div class="evidence-key">HTTPS / SSL</div>
+        <div class="evidence-val">
+          <strong>Let's Encrypt sertifikası mevcut</strong>
+          <small>HTTPS dolandırıcılığı önlemez. Sahte sitelerin %83'ü HTTPS kullanıyor (2024)</small>
+        </div>
+        <div class="ev-icon ev-warn" aria-label="Uyarı">~</div>
+      </div>
+
+      <div class="evidence-item">
+        <div class="evidence-key">DNS / Hosting</div>
+        <div class="evidence-val">
+          <strong>Cloudflare proxy arkasında — kaynak IP gizli</strong>
+          <small>Meşru bankalar kurumsal hosting altyapısı kullanır</small>
+        </div>
+        <div class="ev-icon ev-fail" aria-label="Başarısız">✕</div>
+      </div>
+
+    </main>
+
+  </div>
+
+</div>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-inner">
+    <span>BlindUI / Açık Kaynak / 2026</span>
+    <span>Erişilebilirlik Platformu — Tüm platformlar için</span>
+  </div>
+</footer>
+
+<!-- ─── PROTO NAV ─── -->
+<nav class="proto-nav" aria-label="Prototip sayfa gezintisi">
+  <button class="active" onclick="showPage('home',event)">Home</button>
+  <button onclick="showPage('learn',event)">Learn</button>
+  <button onclick="showPage('lab',event)">Lab</button>
+  <button onclick="showPage('sitecheck',event)">SiteCheck</button>
+</nav>
+
+<script>
+const sr = `<style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}</style>`;
+document.head.insertAdjacentHTML('beforeend', sr);
+
+function showPage(name, e) {
+  document.querySelectorAll('.page-panel').forEach(p => {
+    p.classList.remove('active');
+    p.hidden = true;
+  });
+  const target = document.getElementById('page-' + name);
+  if (target) { target.classList.add('active'); target.hidden = false; }
+
+  document.querySelectorAll('.proto-nav button').forEach(b => b.classList.remove('active'));
+  if (e && e.target) e.target.classList.add('active');
+
+  const navMap = { home: 'nav-home', learn: 'nav-learn', lab: 'nav-lab', sitecheck: 'nav-sitecheck' };
+  document.querySelectorAll('.header-nav a').forEach(a => a.classList.remove('active'));
+  const activeNav = document.getElementById(navMap[name]);
+  if (activeNav) activeNav.classList.add('active');
+}
+</script>
+</body>
+</html>
