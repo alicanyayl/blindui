@@ -65,14 +65,13 @@ function LearnIndex() {
                     <div className="font-mono text-[0.7rem] uppercase tracking-[0.1em] text-text-inverse-muted mb-6">
                       {category.label} · {guides.length} bölüm
                     </div>
-                    <div className="flex flex-col gap-8" role="list">
+                    <div className="flex flex-col gap-8">
                       {guides.map((guide, idx) => (
                         <RouterLink 
                           key={guide.id}
                           to="/learn/$categoryId/$slug"
                           params={{ categoryId: category.id, slug: guide.slug }}
                           className="group grid grid-cols-[2.5rem_1fr] gap-5 pb-8 border-b border-border-light last:border-b-0 hover:bg-transparent"
-                          role="listitem"
                         >
                           <div className="font-display text-[2rem] font-light leading-none text-border-light mt-[-0.15rem] group-hover:text-signal-verified transition-colors">
                             {idx + 1}

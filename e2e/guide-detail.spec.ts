@@ -6,18 +6,13 @@ test.describe('Guide Detail Journey', () => {
     await page.goto('/learn');
     await expect(page.getByRole('heading', { name: /Erişilebilirliği Öğren/i, level: 1 })).toBeVisible();
 
-    // 2. Click on category
-    const categoryLink = page.getByRole('link').filter({ hasText: /Temeller/i }).first();
-    await expect(categoryLink).toBeVisible();
-    await categoryLink.click();
-    
-    // 3. Click on guide
-    const guideLink = page.getByRole('link').filter({ hasText: /Ekran Okuyucu Nedir/i }).first();
+    // 2. Click on guide link from main content
+    const guideLink = page.getByRole('link').filter({ hasText: 'Ekran Okuyucu Nedir' }).first();
     await expect(guideLink).toBeVisible();
     await guideLink.click();
 
     // 3. Verify we are on the guide detail page
-    await expect(page.getByRole('heading', { name: 'Başlıklar ve Landmarklar', level: 1 })).toBeVisible();
-    await expect(page).toHaveURL(/.*basliklar-ve-landmarklar/);
+    await expect(page.getByRole('heading', { name: 'Ekran Okuyucu Nedir?', level: 1 })).toBeVisible();
+    await expect(page).toHaveURL(/.*ekran-okuyucu-nedir/);
   });
 });
